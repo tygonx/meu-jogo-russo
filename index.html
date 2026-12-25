@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jogo Russo (Oh Hell) — Condutor de Partida</title>
+<style>
+* { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: clip;
+  overflow-x: hidden fallback;
+  overscroll-behavior-y: contain;
+}
+@supports (overflow-x: clip) {
+  html, body { overflow-x: clip; }
+}
+body { background: #0f1923; color: #e8eef4; min-height: 100vh; }
+
+.screen { display: none; padding: 16px; }
+.screen.active { display: block; }
+
+.setup-card {
+  max-width: 480px; margin: 24px auto; background: #1a2634; border-radius: 20px;
+  padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+.setup-card h1 { margin: 0 0 4px; font-size: 1.7rem; text-align: center; }
+.setup-card .subtitle { margin: 0 0 20px; text-align: center; color: #8fa8bf; font-size: 0.9rem; }
+.form-group { margin-bottom: 18px; }
+.form-group > label { display: block; font-size: 0.85rem; font-weight: 600; color: #b4c7da; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+.player-count-buttons { display: flex; gap: 10px; }
+.count-btn {
+  flex: 1; padding: 14px; font-size: 1.2rem; font-weight: 700; background: #263445;
+  color: #b4c7da; border: 2px solid transparent; border-radius: 12px; cursor: pointer; transition: 0.15s;
+}
+.count-btn.active { background: #2a6b9e; color: #fff; border-color: #4a9bda; }
+
+.mode-buttons { display: flex; gap: 10px; }
+.mode-btn {
+  flex: 1; padding: 14px 12px; background: #263445; border: 2px solid transparent;
+  border-radius: 12px; cursor: pointer; text-align: center; color: #b4c7da; transition: 0.15s;
+}
+.mode-btn.active { background: #2a6b9e; color: #fff; border-color: #4a9bda; }
+.mode-title { font-size: 1.1rem; font-weight: 700; }
+.mode-detail { font-size: 0.72rem; opacity: 0.55; margin-top: 4px; letter-spacing: 0.5px; font-weight: 400; }
+.mode-btn.active .mode-detail { opacity: 0.75; }
+
+#nameInputs { display: flex; flex-direction: column; gap: 8px; }
+.name-input {
+  padding: 12px 14px; font-size: 1rem; background: #0f1923; color: #e8eef4;
+  border: 1px solid #2f4054; border-radius: 10px; width: 100%;
+}
+.name-input:focus { outline: none; border-color: #4a9bda; }
+
+.config-details {
+  background: #0f1923; border: 1px solid #2f4054; border-radius: 12px;
+  padding: 0; overflow: hidden;
+}
+.config-details summary {
+  padding: 12px 14px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  color: #b4c7da; list-style: none; display: flex; align-items: center; gap: 8px;
+  user-select: none;
+}
+.config-details summary::-webkit-details-marker { display: none; }
+.config-details summary::before {
+  content: '▸'; display: inline-block; transition: transform 0.15s;
+  font-size: 0.85rem; color: #4a9bda;
+}
+.config-details[open] summary::before { transform: rotate(90deg); }
+.config-fields {
+  padding: 12px 14px 14px; border-top: 1px solid #2f4054;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.config-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.config-row label { font-size: 0.85rem; color: #b4c7da; flex: 1; }
+.config-row input {
+  width: 80px; padding: 8px 10px; font-size: 0.95rem; font-weight: 700;
+  background: #1a2634; color: #fff; border: 1px solid #2f4054; border-radius: 8px;
+  text-align: center;
+}
+.config-row input:focus { outline: none; border-color: #4a9bda; }
+
+.btn {
+  padding: 14px 20px; font-size: 1rem; font-weight: 700; border: none;
+  border-radius: 12px; cursor: pointer; transition: 0.15s; display: inline-flex;
+  align-items: center; justify-content: center; gap: 6px;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary { background: #2a6b9e; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #3a7fb8; }
+.btn-success { background: #2b8a3e; color: #fff; }
+.btn-success:hover:not(:disabled) { background: #37a050; }
+.btn-secondary { background: #3a4a5c; color: #e8eef4; }
+.btn-secondary:hover:not(:disabled) { background: #4a5a6c; }
+.btn-danger { background: #a12b2b; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #c43a3a; }
+.btn.big { width: 100%; padding: 16px; font-size: 1.1rem; }
+
+.start-btn {
+  flex-direction: column; gap: 4px;
+}
+.start-btn-title { font-size: 1.1rem; font-weight: 700; }
+.start-btn-subtitle {
+  font-size: 0.8rem; font-weight: 400; opacity: 0.85;
+}
+
+.recover-btn {
+  margin-top: 8px; flex-direction: column; gap: 2px;
+  background: #3a4a5c; color: #e8eef4;
+  display: none;
+}
+.recover-btn.visible { display: inline-flex; }
+.recover-btn .recover-info {
+  font-size: 0.72rem; opacity: 0.7; font-weight: 400;
+}
+
+#gameScreen.active { display: block; }
+.game-header {
+  background: #1a2634; border-radius: 16px; padding: 16px; margin-bottom: 12px;
+}
+.round-title { font-size: 1.3rem; font-weight: 800; color: #fff; }
+.round-info { font-size: 0.9rem; color: #8fa8bf; margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions .btn { flex: 1 1 auto; min-width: 120px; width: 45%; }
+.actions-top { margin-bottom: 12px; }
+.actions-bottom {
+  margin-top: 10px; padding-top: 20px; margin-bottom: 10px; border-top: 1px solid #2f4054;
+}
+
+.actions-sticky {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  gap: 8px;
+  padding: 20px 0 10px;
+  background: #0f1923;
+  border-top: 1px solid #2f4054;
+  box-shadow: 0 -6px 24px rgba(0,0,0,0.5);
+}
+
+.table-container {
+  border: 1px solid #2f4054;
+  background: #1a2634;
+  overflow-x: auto;
+  overflow-y: clip;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.85rem;
+}
+tbody { background: #1a2634; }
+th {
+  background: #24334a; color: #cfe0ef; font-weight: 700; padding: 10px 6px;
+  border-bottom: 2px solid #2a6b9e; white-space: nowrap; text-align: center;
+  position: sticky;
+  z-index: 10;
+}
+thead tr:first-child th { top: 0; z-index: 11; }
+thead tr:nth-child(2) th { top: var(--header-row-1, 40px); z-index: 10; }
+
+th.player-header { background: #2a6b9e; color: #fff; font-size: 0.9rem; }
+th.sub-header { background: #24334a; color: #8fa8bf; font-size: 0.75rem; padding: 6px 4px; }
+
+td {
+  padding: 8px 4px; text-align: center;
+  white-space: nowrap; position: relative;
+}
+tr.current-row td { background: #223a52; }
+tr.past-row td { background: transparent; }
+.cards-cell { font-weight: 700; color: #4a9bda; border-left: 2px solid #2a6b9e !important; }
+.order-cell { font-weight: 700; color: #8fa8bf; }
+
+th.player-start, td.player-start { border-left: 2px solid #2a6b9e !important; }
+th.player-end, td.player-end { border-right: 2px solid #2a6b9e !important; }
+
+.trump-row td {
+  background: #e8e8e8 !important;
+  color: #000 !important;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-top: 2px solid #2a6b9e;
+  font-size: 0.8rem;
+  border-left: 2px solid #2a6b9e !important;
+}
+.trump-row .trump-label {
+  font-size: 0.9rem; letter-spacing: 0.5px; color: #8fa8bf !important; background: none !important;
+}
+.trump-suit-icon { font-size: 1.4rem; vertical-align: middle; margin-right: 3px; }
+.trump-suit-name { font-size: 0.9rem; vertical-align: middle; }
+
+.final-total-row td {
+  background: #1a2634 !important;
+  font-weight: 800;
+  padding: 12px 6px;
+  color: #4a9bda;
+  border-top: 2px solid #2a6b9e !important;
+  border-left: 2px solid #2a6b9e !important;
+  border-bottom: 2px solid #2a6b9e;
+  font-size: 1.05rem;
+}
+.final-total-row td:first-child {
+  color: #fff; font-size: 1.15rem; text-align: center;
+}
+
+.bid-cell { font-weight: 700; }
+.bid-cell.hit { background: #1f5130 !important; color: #7fe89e; }
+.bid-cell.miss { background: #5a1f1f !important; color: #f5a3a3; }
+.total-cell { font-weight: 800; font-size: 0.95rem; }
+.total-cell.candidate { outline: 2px dashed #f0a030; outline-offset: -2px; }
+.total-cell.bonus { background: #2b8a3e !important; color: #fff; }
+.total-cell.future { color: #4a5a6c; }
+
+.asterisk {
+  position: absolute; top: 1px; right: 3px; color: #f0a030;
+  font-weight: 900; font-size: 1.1em; line-height: 1;
+}
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: #1a2634; border-radius: 20px; max-width: 420px; width: 100%;
+  max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  animation: pop 0.18s ease-out;
+}
+@keyframes pop { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-header {
+  padding: 18px 20px 12px; font-size: 1.15rem; font-weight: 800; color: #fff;
+  border-bottom: 1px solid #2f4054;
+}
+.modal-body { padding: 18px 20px; color: #e8eef4; }
+.modal-body p { margin: 0 0 10px; line-height: 1.4; }
+.modal-body .player-name { font-size: 1.3rem; font-weight: 800; color: #4a9bda; }
+
+.number-picker {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 12px 0;
+}
+.number-picker .picker-btn {
+  width: 56px; height: 56px; border-radius: 50%; border: none;
+  font-size: 2rem; font-weight: 800; line-height: 1;
+  background: #2a6b9e; color: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: 0.15s; flex-shrink: 0;
+  -webkit-user-select: none; user-select: none;
+  padding-bottom: 2px;
+}
+.number-picker .picker-btn:active { transform: scale(0.92); background: #3a7fb8; }
+.number-picker .picker-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.number-picker .picker-value {
+  width: 100px; min-width: 100px; text-align: center;
+  font-size: 2.2rem; font-weight: 800; color: #fff;
+  background: #0f1923; border: 2px solid #2f4054; border-radius: 14px;
+  padding: 8px 4px; line-height: 1.2;
+}
+.big-select {
+  width: 100%; padding: 14px; font-size: 1rem; background: #0f1923; color: #e8eef4;
+  border: 2px solid #2f4054; border-radius: 12px;
+}
+.range-hint { font-size: 0.85rem; color: #8fa8bf; text-align: center; margin: 4px 0 10px; }
+.warning {
+  background: #4a2020; color: #f5a3a3; padding: 10px 12px; border-radius: 10px;
+  font-size: 0.9rem; border-left: 4px solid #c43a3a; margin-top: 10px;
+}
+.modal-footer {
+  padding: 12px 20px 18px; display: flex; gap: 10px; justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.modal-footer .btn { flex: 1 1 auto; min-width: 100px; }
+.modal-footer .btn-full-row { flex: 1 1 100%; }
+
+.trump-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.trump-btn {
+  padding: 16px 10px; background: #e8e8e8; color: #000; border: 2px solid #c8c8c8;
+  border-radius: 14px; cursor: pointer; transition: 0.15s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.trump-btn:hover { border-color: #4a9bda; background: #fff; }
+.trump-btn .trump-icon { font-size: 2rem; line-height: 1; }
+.trump-btn .trump-name { font-size: 0.85rem; font-weight: 700; }
+
+.winner-banner {
+  text-align: center; padding: 24px 16px;
+  background: linear-gradient(135deg, #2b8a3e 0%, #37a050 100%);
+  border-radius: 16px; margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(43, 138, 62, 0.45);
+}
+.winner-trophy { font-size: 3rem; line-height: 1; }
+.winner-name { font-size: 1.6rem; font-weight: 800; color: #fff; margin-top: 8px; }
+.winner-score { font-size: 1rem; color: #d0f0d8; font-weight: 600; margin-top: 4px; }
+.final-standing { display: flex; flex-direction: column; gap: 6px; }
+.final-rank {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  background: #0f1923; border-radius: 10px; font-size: 1rem;
+}
+.final-rank.winner { background: #2b8a3e; font-weight: 800; }
+.rank-medal { font-size: 1.3rem; min-width: 32px; text-align: center; }
+.rank-name { flex: 1; font-weight: 700; }
+.rank-score { font-weight: 700; }
+
+#shareScene {
+  position: fixed;
+  left: -99999px;
+  top: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (max-width: 500px) {
+  .setup-card h1 { font-size: 1.4rem; }
+  .actions .btn { font-size: 0.85rem; padding: 12px 10px; min-width: 0; width: 45%; }
+  .round-title { font-size: 1.1rem; }
+  .mode-title { font-size: 1rem; }
+  .number-picker .picker-btn { width: 48px; height: 48px; font-size: 1.7rem; }
+  .number-picker .picker-value { width: 80px; min-width: 80px; font-size: 1.8rem; }
+}
+</style>
+<script src="https://unpkg.com/@zumer/snapdom/dist/snapdom.js"></script>
+</head>
+<body>
+
+<div id="setupScreen" class="screen active">
+  <div class="setup-card">
+    <h1>♠️ Jogo Russo</h1>
+    <p class="subtitle">Oh Hell — Condutor de Partida</p>
+
+    <div class="form-group">
+      <label>Modo de Jogo</label>
+      <div class="mode-buttons" id="modeButtons">
+        <button class="mode-btn" data-mode="short">
+          <div class="mode-title">Curto</div>
+          <div class="mode-detail">(11…88)</div>
+        </button>
+        <button class="mode-btn active" data-mode="full">
+          <div class="mode-title">Completo</div>
+          <div class="mode-detail">(11…88…11)</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Quantos jogadores?</label>
+      <div class="player-count-buttons" id="countButtons">
+        <button class="count-btn" data-count="4">4</button>
+        <button class="count-btn active" data-count="5">5</button>
+        <button class="count-btn" data-count="6">6</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Nomes (em ordem de início)</label>
+      <div id="nameInputs"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Configurações</label>
+      <details class="config-details">
+        <summary>⚙️ Pontuação</summary>
+        <div class="config-fields">
+          <div class="config-row">
+            <label>Pontos por Vitória</label>
+            <input type="number" id="cfgWin" value="50" step="5">
+          </div>
+          <div class="config-row">
+            <label>Pontos por Mão Acertada</label>
+            <input type="number" id="cfgTrick" value="10" step="5">
+          </div>
+          <div class="config-row">
+            <label>Penalidade por Mão Errada</label>
+            <input type="number" id="cfgPenalty" value="-10" step="5">
+          </div>
+          <div class="config-row">
+            <label>Bônus por 3 Vitórias Seguidas</label>
+            <input type="number" id="cfgBonus" value="100" step="10">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <button id="startGameBtn" class="btn btn-primary big start-btn">
+      <div class="start-btn-title">▶ Iniciar Nova Partida</div>
+      <div class="start-btn-subtitle" id="timeEstimate">(de 70 min a 90 min)</div>
+    </button>
+
+    <button id="recoverGameBtn" class="btn big recover-btn">
+      <div>📂 Recuperar Última Partida</div>
+      <div class="recover-info" id="recoverInfo"></div>
+    </button>
+  </div>
+</div>
+
+<div id="gameScreen" class="screen">
+  <header class="game-header">
+    <div class="round-title" id="roundTitle">—</div>
+    <div class="round-info" id="roundInfo"></div>
+  </header>
+
+  <div class="table-container">
+    <table id="scoreTable"></table>
+  </div>
+
+  <div class="actions actions-sticky" id="stickyActions">
+    <button id="startRoundBtn" class="btn btn-primary">▶ Iniciar</button>
+    <button id="resultsBtn" class="btn btn-success" disabled>✓ Resultados</button>
+  </div>
+
+  <div class="actions actions-bottom" id="bottomActions">
+    <button id="fixRoundBtn" class="btn btn-secondary" disabled>🗑️ Apagar Rodada</button>
+    <button id="newGameBtn" class="btn btn-danger">🔄 Nova Partida</button>
+  </div>
+</div>
+
+<div id="modal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header"></div>
+    <div class="modal-body"></div>
+    <div class="modal-footer"></div>
+  </div>
+</div>
+
+<div id="shareScene" aria-hidden="true"></div>
+
+<script>
+const SUITS = [
+  { icon: '♠', name: 'Espadas', color: '#000000' },
+  { icon: '♥', name: 'Copas',   color: '#c0392b' },
+  { icon: '♦', name: 'Ouros',   color: '#c0392b' },
+  { icon: '♣', name: 'Paus',    color: '#000000' },
+];
+const suitByIcon = icon => SUITS.find(s => s.icon === icon);
+
+const el = id => document.getElementById(id);
+const plural = (n, s, p) => n === 1 ? s : p;
+
+const TIME_SHUFFLE = 60;
+const TIME_BID_PER_PLAYER = 15;
+const TIME_TRICK = 11;
+
+const DEFAULT_CONFIG = {
+  winPoints: 50,
+  trickPoints: 10,
+  penaltyPoints: -10,
+  bonusPoints: 100,
+};
+
+const STORAGE_KEY = 'jogoRusso_save_v3';
+
+let game = null;
+
+function generateCardSequence(n, mode) {
+  const seq = [];
+  for (let i = 0; i < n; i++) seq.push(1);
+  for (let i = 2; i <= 7; i++) seq.push(i);
+  for (let i = 0; i < n; i++) seq.push(8);
+  if (mode === 'full') {
+    for (let i = 7; i >= 2; i--) seq.push(i);
+    for (let i = 0; i < n; i++) seq.push(1);
+  }
+  return seq;
+}
+
+function createGame(playerNames, mode, config) {
+  const n = playerNames.length;
+  const seq = generateCardSequence(n, mode);
+  return {
+    mode,
+    config: { ...config },
+    startTime: Date.now(),
+    endTime: null,
+    players: playerNames.map(name => ({ name, totalScore: 0, winStreak: 0 })),
+    rounds: seq.map((cards, i) => ({
+      cards,
+      startingPlayer: i % n,
+      trump: null,
+      bids: new Array(n).fill(null),
+      tricks: new Array(n).fill(null),
+      scores: new Array(n).fill(null),
+      bonusCandidates: [],
+      bonusAwarded: [],
+    })),
+    currentRound: 0,
+    phase: 'ready',
+  };
+}
+
+function getRoundOrder(round) {
+  const n = game.players.length;
+  const order = [];
+  for (let i = 0; i < n; i++) order.push((round.startingPlayer + i) % n);
+  return order;
+}
+
+function formatDuration(startTime, endTime) {
+  if (!startTime || !endTime) return null;
+  const ms = endTime - startTime;
+  const min = Math.round(ms / 60000);
+  return `${min} min`;
+}
+
+function saveGame() {
+  if (!game) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+  } catch (e) {
+    console.warn('Erro ao salvar:', e);
+  }
+}
+
+function loadSavedGame() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch (e) {
+    console.warn('Erro ao carregar:', e);
+    return null;
+  }
+}
+
+function estimateTimeSeconds(count, mode) {
+  const seq = generateCardSequence(count, mode);
+  const rounds = seq.length;
+  const totalCards = seq.reduce((a, b) => a + b, 0);
+  return rounds * TIME_SHUFFLE + rounds * count * TIME_BID_PER_PLAYER + totalCards * TIME_TRICK;
+}
+
+function formatTimeEstimate(count, mode) {
+  const seconds = estimateTimeSeconds(count, mode);
+  const minutes = seconds / 60;
+  const e = Math.round(minutes / 5) * 5;
+  const low = Math.max(5, e - 10);
+  const high = e + 10;
+  return `(de ${low} min a ${high} min)`;
+}
+
+function updateTimeEstimate() {
+  const count = parseInt(document.querySelector('.count-btn.active').dataset.count, 10);
+  const mode = document.querySelector('.mode-btn.active').dataset.mode;
+  el('timeEstimate').textContent = formatTimeEstimate(count, mode);
+}
+
+function updateRecoverButton() {
+  const saved = loadSavedGame();
+  const btn = el('recoverGameBtn');
+  if (!btn) return;
+
+  if (saved && saved.players && saved.rounds) {
+    btn.classList.add('visible');
+    const round = saved.currentRound;
+    const total = saved.rounds.length;
+    const players = saved.players.map(p => p.name).join(', ');
+    const info = round >= total
+      ? `${players} • Finalizada`
+      : `${players} • Rodada ${round + 1} de ${total}`;
+    el('recoverInfo').textContent = info;
+  } else {
+    btn.classList.remove('visible');
+  }
+}
+
+function recoverSavedGame() {
+  const saved = loadSavedGame();
+  if (!saved) return;
+
+  if (!saved.config) saved.config = { ...DEFAULT_CONFIG };
+
+  game = saved;
+  recalculateState();
+  updateUI();
+
+  if (game.phase === 'bidding') {
+    resumeBidding();
+  } else if (game.phase === 'results') {
+    resumeResults();
+  }
+}
+
+function showModal({ title, body, buttons }) {
+  return new Promise(resolve => {
+    const modal = el('modal');
+    modal.querySelector('.modal-header').textContent = title;
+    modal.querySelector('.modal-body').innerHTML = body;
+    const footer = modal.querySelector('.modal-footer');
+    footer.innerHTML = '';
+
+    buttons.forEach(btn => {
+      const b = document.createElement('button');
+      b.textContent = btn.label;
+      b.className = 'btn ' + (btn.className || 'btn-primary');
+      if (btn.fullRow) b.classList.add('btn-full-row');
+      if (btn.disabled) b.disabled = true;
+      b.onclick = () => {
+        if (btn.validate && !btn.validate()) return;
+        const val = btn.getValue ? btn.getValue() : btn.value;
+        modal.classList.remove('active');
+        resolve(val);
+      };
+      footer.appendChild(b);
+    });
+
+    modal.classList.add('active');
+    bindNumberPickers();
+  });
+}
+
+function numberPickerHTML(id, min, max, value, disabled = false) {
+  return `
+    <div class="number-picker">
+      <button type="button" class="picker-btn picker-minus" data-target="${id}" ${disabled ? 'disabled' : ''}>−</button>
+      <div id="${id}" class="picker-value" data-min="${min}" data-max="${max}" data-value="${value}">${value}</div>
+      <button type="button" class="picker-btn picker-plus" data-target="${id}" ${disabled ? 'disabled' : ''}>+</button>
+    </div>
+  `;
+}
+
+function bindNumberPickers() {
+  document.querySelectorAll('.picker-btn').forEach(btn => {
+    if (btn.disabled) return;
+    btn.onclick = () => {
+      const target = document.getElementById(btn.dataset.target);
+      if (!target) return;
+      let val = parseInt(target.dataset.value, 10);
+      const min = parseInt(target.dataset.min, 10);
+      const max = parseInt(target.dataset.max, 10);
+      if (btn.classList.contains('picker-minus')) {
+        if (val > min) val--;
+      } else {
+        if (val < max) val++;
+      }
+      target.dataset.value = val;
+      target.textContent = val;
+    };
+  });
+}
+
+async function askBid(round, orderIndex, restricted, canUndo) {
+  const n = game.players.length;
+  const order = getRoundOrder(round);
+  const playerIdx = order[orderIndex];
+  const player = game.players[playerIdx];
+  const maxCards = round.cards;
+
+  const body = `
+    <p class="player-name">${player.name}</p>
+    <p>Quantas mãos <strong>${player.name}</strong> acha que vai ganhar?</p>
+    ${numberPickerHTML('bidValue', 0, maxCards, 0)}
+    <p class="range-hint">Entre 0 e ${maxCards} ${plural(maxCards, 'mão', 'mãos')}</p>
+    ${restricted !== null ? `<p class="warning">⚠️ <strong>${player.name}</strong> não pode pedir ${restricted} (faria todos acertarem)</p>` : ''}
+  `;
+
+  return showModal({
+    title: '💭 Palpite',
+    body,
+    buttons: [
+      {
+        label: 'Confirmar',
+        className: 'btn-primary',
+        fullRow: true,
+        validate: () => {
+          const val = parseInt(document.getElementById('bidValue').dataset.value, 10);
+          if (isNaN(val) || val < 0 || val > maxCards) {
+            alert(`Digite um valor entre 0 e ${maxCards}`);
+            return false;
+          }
+          if (restricted !== null && val === restricted) {
+            alert(`${player.name} não pode pedir ${restricted}`);
+            return false;
+          }
+          return true;
+        },
+        getValue: () => parseInt(document.getElementById('bidValue').dataset.value, 10),
+      },
+      { label: 'Cancelar', className: 'btn-secondary', value: null },
+      { label: '↶ Desfazer', className: 'btn-secondary', value: 'UNDO', disabled: !canUndo },
+    ],
+  });
+}
+
+async function askTricks(playerName, maxCards, bid, remaining, canUndo) {
+  const effectiveMax = Math.min(maxCards, remaining);
+  const defaultVal = Math.min(bid, effectiveMax);
+  const body = `
+    <p class="player-name">${playerName}</p>
+    <p><strong>${playerName}</strong> pediu <strong>${bid} ${plural(bid, 'mão', 'mãos')}</strong>.</p>
+    <p>Quantas mãos <strong>${playerName}</strong> realmente ganhou?</p>
+    ${numberPickerHTML('tricksValue', 0, effectiveMax, defaultVal)}
+    <p class="range-hint">Entre 0 e ${effectiveMax} ${plural(effectiveMax, 'mão', 'mãos')}</p>
+    ${effectiveMax < maxCards ? `<p class="warning">⚠️ Restam apenas ${effectiveMax} ${plural(effectiveMax, 'mão', 'mãos')} para distribuir</p>` : ''}
+  `;
+
+  return showModal({
+    title: '🎯 Resultado',
+    body,
+    buttons: [
+      {
+        label: 'Confirmar',
+        className: 'btn-primary',
+        fullRow: true,
+        validate: () => {
+          const val = parseInt(document.getElementById('tricksValue').dataset.value, 10);
+          if (isNaN(val) || val < 0 || val > effectiveMax) {
+            alert(`Digite um valor entre 0 e ${effectiveMax}`);
+            return false;
+          }
+          return true;
+        },
+        getValue: () => parseInt(document.getElementById('tricksValue').dataset.value, 10),
+      },
+      { label: '↺ Reiniciar', className: 'btn-secondary', value: 'RESET' },
+      { label: '↶ Desfazer', className: 'btn-secondary', value: 'UNDO', disabled: !canUndo },
+    ],
+  });
+}
+
+async function askLastTricks(playerName, maxCards, bid, required, canUndo) {
+  const isValid = required >= 0 && required <= maxCards;
+
+  let body;
+  if (isValid) {
+    body = `
+      <p class="player-name">${playerName}</p>
+      <p><strong>${playerName}</strong> pediu <strong>${bid} ${plural(bid, 'mão', 'mãos')}</strong>.</p>
+      <p>Confirme que <strong>${playerName}</strong> realmente ganhou <strong>${required} ${plural(required, 'mão', 'mãos')}</strong>?</p>
+      ${numberPickerHTML('tricksValue', 0, maxCards, required, true)}
+      <p class="warning">⚠️ <strong>${playerName}</strong> é o último a responder. Como a soma dos resultados deve ser ${maxCards} mãos, este valor está travado.</p>
+    `;
+  } else {
+    body = `
+      <p class="player-name">${playerName}</p>
+      <p><strong>${playerName}</strong> pediu <strong>${bid} ${plural(bid, 'mão', 'mãos')}</strong>.</p>
+      <p>Quantas mãos <strong>${playerName}</strong> realmente ganhou?</p>
+      <p class="warning">⚠️ Os resultados anteriores não permitem um valor válido para <strong>${playerName}</strong>. Reinicie os resultados.</p>
+    `;
+  }
+
+  const buttons = [
+    { label: '↺ Reiniciar', className: 'btn-secondary', value: 'RESET' },
+    { label: '↶ Desfazer', className: 'btn-secondary', value: 'UNDO', disabled: !canUndo },
+  ];
+  if (isValid) {
+    buttons.unshift({
+      label: 'Confirmar',
+      className: 'btn-primary',
+      fullRow: true,
+      value: required,
+    });
+  }
+
+  return showModal({
+    title: '🎯 Resultado',
+    body,
+    buttons,
+  });
+}
+
+async function askTrump(playerName) {
+  const buttonsHtml = SUITS.map(s => `
+    <button class="trump-btn" data-suit="${s.icon}">
+      <span class="trump-icon" style="color:${s.color}">${s.icon}</span>
+      <span class="trump-name" style="color:${s.color}">${s.name}</span>
+    </button>
+  `).join('');
+
+  const body = `
+    <p class="player-name">${playerName}</p>
+    <p>Rodada de 8 cartas — <strong>${playerName}</strong> é o primeiro a falar. <strong>Escolha o trunfo:</strong></p>
+    <div class="trump-options">${buttonsHtml}</div>
+  `;
+
+  return new Promise(resolve => {
+    const modal = el('modal');
+    modal.querySelector('.modal-header').textContent = '🎴 Escolha de Trunfo';
+    modal.querySelector('.modal-body').innerHTML = body;
+    const footer = modal.querySelector('.modal-footer');
+    footer.innerHTML = '';
+
+    modal.querySelectorAll('.trump-btn').forEach(btn => {
+      btn.onclick = () => {
+        modal.classList.remove('active');
+        resolve(btn.dataset.suit);
+      };
+    });
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.textContent = 'Cancelar';
+    cancelBtn.className = 'btn btn-secondary';
+    cancelBtn.onclick = () => {
+      modal.classList.remove('active');
+      resolve(null);
+    };
+    footer.appendChild(cancelBtn);
+
+    modal.classList.add('active');
+  });
+}
+
+function recalculateState() {
+  const cfg = game.config || DEFAULT_CONFIG;
+  game.players.forEach(p => { p.totalScore = 0; p.winStreak = 0; });
+  game.rounds.forEach(r => {
+    r.bonusCandidates = [];
+    r.bonusAwarded = [];
+    r.scores = new Array(game.players.length).fill(null);
+  });
+
+  for (let i = 0; i < game.rounds.length; i++) {
+    const round = game.rounds[i];
+
+    game.players.forEach((p, idx) => {
+      if (p.winStreak >= 2) round.bonusCandidates.push(idx);
+    });
+
+    if (!round.tricks.every(t => t !== null)) break;
+
+    game.players.forEach((p, idx) => {
+      const bid = round.bids[idx];
+      const tricks = round.tricks[idx];
+      const won = bid === tricks;
+
+      let score;
+      if (won) {
+        score = cfg.winPoints + cfg.trickPoints * bid;
+        p.winStreak++;
+        if (p.winStreak >= 3 && cfg.bonusPoints !== 0) {
+          score += cfg.bonusPoints;
+          round.bonusAwarded.push(idx);
+          p.winStreak = 0;
+        } else if (p.winStreak >= 3) {
+          p.winStreak = 0;
+        }
+      } else {
+        score = cfg.penaltyPoints * Math.abs(bid - tricks);
+        p.winStreak = 0;
+      }
+
+      round.scores[idx] = score;
+      p.totalScore += score;
+    });
+  }
+}
+
+function findTrumpForPlayer(playerIdx) {
+  for (let r = 0; r < game.rounds.length; r++) {
+    const round = game.rounds[r];
+    if (round.cards === 8 && round.startingPlayer === playerIdx && round.trump) {
+      return round.trump;
+    }
+  }
+  return null;
+}
+
+function renderTable() {
+  const table = el('scoreTable');
+  const n = game.players.length;
+
+  const running = new Array(n).fill(0);
+  const runningTotals = [];
+  for (let r = 0; r < game.rounds.length; r++) {
+    runningTotals[r] = [];
+    for (let p = 0; p < n; p++) {
+      const sc = game.rounds[r].scores[p];
+      if (sc !== null && sc !== undefined) running[p] += sc;
+      runningTotals[r][p] = running[p];
+    }
+  }
+
+  let html = '<thead><tr>';
+  html += '<th rowspan="2">C</th><th rowspan="2">O</th>';
+  game.players.forEach((p, idx) => {
+    const classes = ['player-header', 'player-start'];
+    if (idx === n - 1) classes.push('player-end');
+    html += `<th colspan="2" class="${classes.join(' ')}">${p.name}</th>`;
+  });
+  html += '</tr><tr>';
+  game.players.forEach((_, idx) => {
+    html += '<th class="sub-header player-start">Palp.</th>';
+    html += `<th class="sub-header${idx === n - 1 ? ' player-end' : ''}">Total</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  game.rounds.forEach((round, rIdx) => {
+    const isCurrent = rIdx === game.currentRound;
+    const isPast = rIdx < game.currentRound;
+    const startingPlayer = game.players[round.startingPlayer];
+    const orderText = startingPlayer.name.substring(0, 2);
+
+    html += `<tr class="${isCurrent ? 'current-row' : ''} ${isPast ? 'past-row' : ''}">`;
+    html += `<td class="cards-cell">${round.cards}</td>`;
+    html += `<td class="order-cell">${orderText}</td>`;
+
+    game.players.forEach((_, pIdx) => {
+      const bid = round.bids[pIdx];
+      const tricks = round.tricks[pIdx];
+      const isCandidate = round.bonusCandidates.includes(pIdx);
+      const gotBonus = round.bonusAwarded.includes(pIdx);
+      const isLastPlayer = pIdx === n - 1;
+
+      let bidClass = 'bid-cell player-start';
+      let bidText;
+      if (bid === null) bidText = '—';
+      else if (tricks === null) bidText = bid;
+      else {
+        bidText = `${bid}/${tricks}`;
+        bidClass += (bid === tricks) ? ' hit' : ' miss';
+      }
+
+      const isFuture = rIdx >= game.currentRound;
+      let totalClass = 'total-cell';
+      let totalText;
+      if (isFuture) {
+        totalText = '—';
+        totalClass += ' future';
+      } else {
+        totalText = runningTotals[rIdx][pIdx];
+      }
+
+      if (isCandidate) totalClass += ' candidate';
+      if (gotBonus) totalClass += ' bonus';
+      if (isLastPlayer) totalClass += ' player-end';
+
+      const asterisk = isCandidate ? '<span class="asterisk">*</span>' : '';
+
+      html += `<td class="${bidClass}">${bidText}</td>`;
+      html += `<td class="${totalClass}">${totalText}${asterisk}</td>`;
+    });
+
+    html += '</tr>';
+  });
+
+  html += '<tr class="trump-row">';
+  html += '<td colspan="2" class="trump-label">Trunfo</td>';
+  game.players.forEach((_, pIdx) => {
+    const isLastPlayer = pIdx === n - 1;
+    const classes = ['player-start'];
+    if (isLastPlayer) classes.push('player-end');
+
+    const trumpIcon = findTrumpForPlayer(pIdx);
+    let content = '—';
+    if (trumpIcon) {
+      const s = suitByIcon(trumpIcon);
+      if (s) {
+        content = `<span class="trump-suit-icon" style="color:${s.color}">${s.icon}</span><span class="trump-suit-name" style="color:${s.color}">${s.name}</span>`;
+      }
+    }
+    html += `<td colspan="2" class="${classes.join(' ')}" style="background:#e8e8e8">${content}</td>`;
+  });
+  html += '</tr>';
+
+  const lastRowIdx = game.rounds.length - 1;
+  html += '<tr class="final-total-row">';
+  html += '<td colspan="2">Total</td>';
+  game.players.forEach((_, pIdx) => {
+    const isLastPlayer = pIdx === n - 1;
+    const classes = ['player-start'];
+    if (isLastPlayer) classes.push('player-end');
+    html += `<td colspan="2" class="${classes.join(' ')}">${runningTotals[lastRowIdx][pIdx]}</td>`;
+  });
+  html += '</tr>';
+
+  html += '</tbody>';
+  table.innerHTML = html;
+
+  requestAnimationFrame(() => {
+    const firstRow = table.querySelector('thead tr:first-child');
+    if (firstRow) {
+      document.documentElement.style.setProperty('--header-row-1', firstRow.offsetHeight + 'px');
+    }
+  });
+}
+
+function updateUI() {
+  if (!game) {
+    el('gameScreen').classList.remove('active');
+    el('setupScreen').classList.add('active');
+    updateRecoverButton();
+    updateTimeEstimate();
+    return;
+  }
+
+  el('setupScreen').classList.remove('active');
+  el('gameScreen').classList.add('active');
+
+  const rIdx = game.currentRound;
+
+  if (rIdx >= game.rounds.length) {
+    const sorted = [...game.players].sort((a, b) => b.totalScore - a.totalScore);
+    el('roundTitle').textContent = `🏆 ${sorted[0].name} venceu!`;
+    el('roundInfo').textContent = `${sorted[0].totalScore} pontos • Fim de jogo`;
+  } else {
+    const round = game.rounds[rIdx];
+    el('roundTitle').textContent = `Rodada ${rIdx + 1} de ${game.rounds.length}`;
+    let info = `${round.cards} ${plural(round.cards, 'carta', 'cartas')} por jogador`;
+    info += ` • Inicia: ${game.players[round.startingPlayer].name}`;
+    if (round.bonusCandidates.length > 0) {
+      const names = round.bonusCandidates.map(i => game.players[i].name).join(', ');
+      info += ` • ⭐ Candidato${round.bonusCandidates.length > 1 ? 's' : ''}: ${names}`;
+    }
+    el('roundInfo').textContent = info;
+  }
+
+  el('fixRoundBtn').disabled = game.phase !== 'ready' || game.currentRound === 0;
+  el('newGameBtn').disabled = (game.phase === 'bidding' || game.phase === 'results');
+
+  renderTable();
+
+  const sticky = el('stickyActions');
+  const isGameOver = rIdx >= game.rounds.length;
+  const currentMode = sticky.dataset.mode || '';
+
+  if (isGameOver && currentMode !== 'over') {
+    sticky.innerHTML = `
+      <button id="showWinnersBtn" class="btn btn-primary">🏆 Resultados</button>
+      <button id="statsBtn" class="btn btn-secondary">📊 Estatísticas</button>
+    `;
+    el('showWinnersBtn').onclick = showFinalStandings;
+    el('statsBtn').onclick = showStatistics;
+    sticky.dataset.mode = 'over';
+  } else if (!isGameOver && currentMode !== 'playing') {
+    sticky.innerHTML = `
+      <button id="startRoundBtn" class="btn btn-primary">▶ Iniciar</button>
+      <button id="resultsBtn" class="btn btn-success">✓ Resultados</button>
+    `;
+    el('startRoundBtn').onclick = startRound;
+    el('resultsBtn').onclick = enterResults;
+    sticky.dataset.mode = 'playing';
+  }
+
+  if (!isGameOver) {
+    el('startRoundBtn').disabled = game.phase !== 'ready';
+    el('resultsBtn').disabled = game.phase !== 'playing';
+  }
+}
+
+async function startRound() {
+  if (game.phase !== 'ready' || game.currentRound >= game.rounds.length) return;
+
+  const round = game.rounds[game.currentRound];
+  const n = game.players.length;
+  round.bids = new Array(n).fill(null);
+  round.tricks = new Array(n).fill(null);
+  round.scores = new Array(n).fill(null);
+  round.trump = null;
+
+  game.phase = 'bidding';
+  saveGame();
+  updateUI();
+
+  await runBiddingLoop(0);
+}
+
+async function resumeBidding() {
+  const round = game.rounds[game.currentRound];
+  const n = game.players.length;
+  const order = getRoundOrder(round);
+  let startIdx = 0;
+  while (startIdx < n && round.bids[order[startIdx]] !== null) startIdx++;
+  if (startIdx >= n) {
+    game.phase = 'playing';
+    saveGame();
+    updateUI();
+    return;
+  }
+  await runBiddingLoop(startIdx);
+}
+
+async function runBiddingLoop(startIdx) {
+  const round = game.rounds[game.currentRound];
+  const n = game.players.length;
+  const order = getRoundOrder(round);
+
+  if (round.bonusCandidates.length > 0) {
+    const names = round.bonusCandidates.map(i => game.players[i].name).join(', ');
+    const isPlural = round.bonusCandidates.length > 1;
+    await showModal({
+      title: '🎉 Candidatos a Bônus',
+      body: `<p><strong>${names}</strong> ${isPlural ? 'são candidatos' : 'é candidato'} a bônus!</p>
+             <p>Se ${isPlural ? 'ganharem' : 'ganhar'} esta rodada, ${isPlural ? 'ganham' : 'ganha'} <strong>${(game.config||DEFAULT_CONFIG).bonusPoints} pontos extras</strong>.</p>`,
+      buttons: [{ label: 'Entendi', value: true }],
+    });
+  }
+
+  if (round.cards === 8 && !round.trump) {
+    const startingPlayer = game.players[round.startingPlayer];
+    const trump = await askTrump(startingPlayer.name);
+    if (trump === null) {
+      round.bids = new Array(n).fill(null);
+      round.tricks = new Array(n).fill(null);
+      round.trump = null;
+      game.phase = 'ready';
+      saveGame();
+      updateUI();
+      return;
+    }
+    round.trump = trump;
+    saveGame();
+    updateUI();
+  }
+
+  let totalBids = 0;
+  for (let j = 0; j < startIdx; j++) {
+    totalBids += round.bids[order[j]] || 0;
+  }
+
+  let i = startIdx;
+  while (i < n) {
+    const playerIdx = order[i];
+    const isLast = i === n - 1;
+    let restricted = null;
+    if (isLast) {
+      const candidate = round.cards - totalBids;
+      if (candidate >= 0 && candidate <= round.cards) restricted = candidate;
+    }
+
+    const canUndo = i > 0;
+    const result = await askBid(round, i, restricted, canUndo);
+
+    if (result === null) {
+      round.bids = new Array(n).fill(null);
+      round.tricks = new Array(n).fill(null);
+      round.trump = null;
+      game.phase = 'ready';
+      saveGame();
+      updateUI();
+      return;
+    }
+    if (result === 'UNDO') {
+      if (i > 0) {
+        const prevIdx = order[i - 1];
+        totalBids -= (round.bids[prevIdx] || 0);
+        round.bids[prevIdx] = null;
+        i--;
+        saveGame();
+        updateUI();
+        continue;
+      }
+      continue;
+    }
+    round.bids[playerIdx] = result;
+    totalBids += result;
+    saveGame();
+    updateUI();
+    i++;
+  }
+
+  game.phase = 'playing';
+  saveGame();
+  updateUI();
+}
+
+async function enterResults() {
+  if (game.phase !== 'playing') return;
+  game.phase = 'results';
+  saveGame();
+  updateUI();
+  await runResultsLoop(0);
+}
+
+async function resumeResults() {
+  const round = game.rounds[game.currentRound];
+  const n = game.players.length;
+  const order = getRoundOrder(round);
+  let startIdx = 0;
+  while (startIdx < n && round.tricks[order[startIdx]] !== null) startIdx++;
+  if (startIdx >= n) {
+    finishCurrentRound();
+    return;
+  }
+  await runResultsLoop(startIdx);
+}
+
+async function runResultsLoop(startIdx) {
+  const round = game.rounds[game.currentRound];
+  const n = game.players.length;
+  const order = getRoundOrder(round);
+
+  let totalTricks = 0;
+  for (let j = 0; j < startIdx; j++) {
+    totalTricks += round.tricks[order[j]] || 0;
+  }
+
+  let i = startIdx;
+  while (i < n) {
+    const pIdx = order[i];
+    const player = game.players[pIdx];
+    const bid = round.bids[pIdx];
+    const remaining = round.cards - totalTricks;
+    const isLast = i === n - 1;
+    const canUndo = i > 0;
+
+    let result;
+    if (isLast) {
+      result = await askLastTricks(player.name, round.cards, bid, remaining, canUndo);
+    } else {
+      result = await askTricks(player.name, round.cards, bid, remaining, canUndo);
+    }
+
+    if (result === 'RESET') {
+      round.tricks = new Array(n).fill(null);
+      totalTricks = 0;
+      i = 0;
+      saveGame();
+      updateUI();
+      continue;
+    }
+    if (result === null) {
+      round.tricks = new Array(n).fill(null);
+      game.phase = 'playing';
+      saveGame();
+      updateUI();
+      return;
+    }
+    if (result === 'UNDO') {
+      if (i > 0) {
+        const prevIdx = order[i - 1];
+        totalTricks -= (round.tricks[prevIdx] || 0);
+        round.tricks[prevIdx] = null;
+        i--;
+        saveGame();
+        updateUI();
+        continue;
+      }
+      continue;
+    }
+    round.tricks[pIdx] = result;
+    totalTricks += result;
+    saveGame();
+    updateUI();
+    i++;
+  }
+
+  finishCurrentRound();
+}
+
+function finishCurrentRound() {
+  recalculateState();
+  game.currentRound++;
+  game.phase = 'ready';
+  if (game.currentRound >= game.rounds.length) {
+    game.endTime = Date.now();
+  }
+  saveGame();
+  updateUI();
+
+  if (game.currentRound >= game.rounds.length) {
+    showFinalStandings();
+  }
+}
+
+async function deleteLastRound() {
+  if (game.phase !== 'ready' || game.currentRound === 0) return;
+
+  const lastIdx = game.currentRound - 1;
+  const lastRound = game.rounds[lastIdx];
+
+  const confirmed = await showModal({
+    title: '🗑️ Apagar Última Rodada',
+    body: `<p>Apagar a <strong>rodada ${lastIdx + 1}</strong> (${lastRound.cards} ${plural(lastRound.cards, 'carta', 'cartas')})?</p>
+           <p>Os resultados dessa rodada serão perdidos.</p>`,
+    buttons: [
+      { label: 'Cancelar', className: 'btn-secondary', value: false },
+      { label: 'Apagar', className: 'btn-danger', value: true },
+    ],
+  });
+
+  if (!confirmed) return;
+
+  const r = game.rounds[lastIdx];
+  r.trump = null;
+  r.bids = new Array(game.players.length).fill(null);
+  r.tricks = new Array(game.players.length).fill(null);
+  r.scores = new Array(game.players.length).fill(null);
+  r.bonusAwarded = [];
+
+  game.currentRound = lastIdx;
+  game.phase = 'ready';
+  game.endTime = null;
+  recalculateState();
+  saveGame();
+  updateUI();
+}
+
+async function newGame() {
+  if (game && game.currentRound > 0) {
+    const confirmed = await showModal({
+      title: '🔄 Nova Partida',
+      body: '<p>Tem certeza que deseja iniciar uma <strong>nova partida</strong>?</p><p>Todo o progresso atual será perdido.</p>',
+      buttons: [
+        { label: 'Cancelar', className: 'btn-secondary', value: false },
+        { label: 'Sim, nova partida', className: 'btn-danger', value: true },
+      ],
+    });
+    if (!confirmed) return;
+  }
+  showSetup();
+}
+
+function showSetup() {
+  game = null;
+  el('gameScreen').classList.remove('active');
+  el('setupScreen').classList.add('active');
+  updateRecoverButton();
+  updateTimeEstimate();
+}
+
+function showFinalStandings() {
+  const sorted = [...game.players].sort((a, b) => b.totalScore - a.totalScore);
+  const top = sorted[0];
+
+  const rows = sorted.map((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
+    return `<div class="final-rank ${i === 0 ? 'winner' : ''}">
+      <span class="rank-medal">${medal}</span>
+      <span class="rank-name">${p.name}</span>
+      <span class="rank-score"><strong>${p.totalScore}</strong> pts</span>
+    </div>`;
+  }).join('');
+
+  const body = `
+    <div class="winner-banner">
+      <div class="winner-trophy">🏆</div>
+      <div class="winner-name">${top.name}</div>
+      <div class="winner-score">${top.totalScore} pontos</div>
+    </div>
+    <div class="final-standing">${rows}</div>
+    <p class="range-hint" style="margin-top:16px; text-align:center;">Feche para ver a tabela completa.</p>
+  `;
+
+  showModal({
+    title: '🏆 Fim de Jogo!',
+    body,
+    buttons: [
+      { label: 'Compartilhar', className: 'btn-success', value: 'SHARE' },
+      { label: 'Ver tabela completa', className: 'btn-primary', value: true },
+    ],
+  }).then(result => {
+    if (result === 'SHARE') shareResult();
+  });
+}
+
+function computeStats() {
+  const n = game.players.length;
+  const stats = {
+    roundsWon: new Array(n).fill(0),
+    tricksWon: new Array(n).fill(0),
+    tricksMissed: new Array(n).fill(0),
+    longestStreak: new Array(n).fill(0),
+    bonuses: new Array(n).fill(0),
+    maxTricksInRound: new Array(n).fill(0),
+    zeroBids: new Array(n).fill(0),
+    maxRoundScore: new Array(n).fill(-Infinity),
+    minRoundScore: new Array(n).fill(Infinity),
+  };
+  const currentStreak = new Array(n).fill(0);
+
+  for (let r = 0; r < game.rounds.length; r++) {
+    const round = game.rounds[r];
+    if (!round.tricks.every(t => t !== null)) break;
+
+    for (let p = 0; p < n; p++) {
+      const bid = round.bids[p];
+      const tricks = round.tricks[p];
+      const score = round.scores[p];
+      const won = bid === tricks;
+
+      if (won) {
+        stats.roundsWon[p]++;
+        stats.tricksWon[p] += tricks;
+        currentStreak[p]++;
+        if (currentStreak[p] > stats.longestStreak[p]) stats.longestStreak[p] = currentStreak[p];
+        if (bid === 0) stats.zeroBids[p]++;
+        if (tricks > stats.maxTricksInRound[p]) stats.maxTricksInRound[p] = tricks;
+      } else {
+        currentStreak[p] = 0;
+        stats.tricksMissed[p] += Math.abs(bid - tricks);
+      }
+      if (round.bonusAwarded.includes(p)) stats.bonuses[p]++;
+      if (score > stats.maxRoundScore[p]) stats.maxRoundScore[p] = score;
+      if (score < stats.minRoundScore[p]) stats.minRoundScore[p] = score;
+    }
+  }
+
+  const cfg = game.config || DEFAULT_CONFIG;
+  const scoreWithoutBonus = game.players.map((p, i) => p.totalScore - (stats.bonuses[i] * cfg.bonusPoints));
+
+  return { stats, scoreWithoutBonus };
+}
+
+function buildStatsSections() {
+  const { stats, scoreWithoutBonus } = computeStats();
+  return [
+    { title: '🎯 Mais acertou rodadas', values: stats.roundsWon, suffix: 'acertos' },
+    { title: '🃏 Mais ganhou mãos', values: stats.tricksWon, suffix: 'mãos' },
+    { title: '❌ Menos errou mãos', values: stats.tricksMissed, suffix: 'erros', sortAsc: true },
+    { title: '⭐ Mais ganhou bônus', values: stats.bonuses, suffix: 'bônus' },
+    { title: '💰 Pontuação final sem bônus', values: scoreWithoutBonus, suffix: 'pts' },
+    { title: '🔥 Maior sequência', values: stats.longestStreak, suffix: 'seguidas' },
+    { title: '💪 Mais mãos em uma rodada', values: stats.maxTricksInRound, suffix: 'mãos' },
+    { title: '0️⃣ Mais acertou pedindo zero', values: stats.zeroBids, suffix: 'vezes' },
+    { title: '⬆️ Maior pontuação em rodada', values: stats.maxRoundScore.map(v => v === -Infinity ? 0 : v), suffix: 'pts' },
+    { title: '⬇️ Menor pontuação em rodada', values: stats.minRoundScore.map(v => v === Infinity ? 0 : v), suffix: 'pts' },
+  ];
+}
+
+function sortSectionPlayers(sec) {
+  return game.players
+    .map((p, i) => ({ name: p.name, value: sec.values[i] }))
+    .sort((a, b) => sec.sortAsc ? a.value - b.value : b.value - a.value);
+}
+
+function showStatistics() {
+  const sections = buildStatsSections();
+  const html = sections.map(sec => {
+    const sorted = sortSectionPlayers(sec);
+    const rows = sorted.map((item, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:8px;font-size:0.92rem;${i===0?'font-weight:800;':''}">
+        <span style="font-size:1.05rem;min-width:26px;">${medal}</span>
+        <span style="flex:1;font-weight:700;">${item.name}</span>
+        <span style="font-weight:600;white-space:nowrap;">${item.value} ${sec.suffix}</span>
+      </div>`;
+    }).join('');
+
+    return `<div style="margin-bottom:14px;">
+      <h3 style="margin:0 0 6px;font-size:0.95rem;font-weight:700;color:#4a9bda;">${sec.title}</h3>
+      <div style="display:flex;flex-direction:column;gap:4px;">${rows}</div>
+    </div>`;
+  }).join('');
+
+  showModal({
+    title: '📊 Estatísticas',
+    body: html,
+    buttons: [
+      { label: 'Compartilhar', className: 'btn-success', value: 'SHARE' },
+      { label: 'Fechar', className: 'btn-primary', value: true },
+    ],
+  }).then(result => {
+    if (result === 'SHARE') shareStats();
+  });
+}
+
+async function promptLocal(title) {
+  const body = `
+    <p>Onde foi o jogo? <span style="color:#8fa8bf;font-size:0.85rem;">(opcional)</span></p>
+    <input type="text" id="localInput" class="big-select" placeholder="Ex: Casa do João" maxlength="60">
+  `;
+  return showModal({
+    title,
+    body,
+    buttons: [
+      { label: 'Pular', className: 'btn-secondary', value: '' },
+      { label: 'Continuar', className: 'btn-primary', getValue: () => el('localInput').value.trim() },
+    ],
+  });
+}
+
+async function shareResult() {
+  const local = await promptLocal('📍 Local do Jogo');
+  const scene = el('shareScene');
+  scene.innerHTML = buildShareSceneHTML(local);
+
+  try {
+    const blob = await snapdom.toBlob(scene, {
+      scale: 2,
+      backgroundColor: '#0f1923',
+      format: 'png',
+    });
+    await shareOrDownload(blob, `jogo-russo-${new Date().toISOString().slice(0,10)}.png`);
+  } catch (err) {
+    console.error('Erro:', err);
+    await showModal({ title: '❌ Erro', body: '<p>Não foi possível gerar a imagem.</p>', buttons: [{ label: 'OK', className: 'btn-primary', value: true }] });
+  } finally {
+    scene.innerHTML = '';
+  }
+}
+
+async function shareStats() {
+  const local = await promptLocal('📍 Local do Jogo');
+  const scene = el('shareScene');
+  scene.innerHTML = buildStatsSceneHTML(local);
+
+  try {
+    const blob = await snapdom.toBlob(scene, {
+      scale: 2,
+      backgroundColor: '#0f1923',
+      format: 'png',
+    });
+    await shareOrDownload(blob, `jogo-russo-estat-${new Date().toISOString().slice(0,10)}.png`);
+  } catch (err) {
+    console.error('Erro:', err);
+    await showModal({ title: '❌ Erro', body: '<p>Não foi possível gerar a imagem.</p>', buttons: [{ label: 'OK', className: 'btn-primary', value: true }] });
+  } finally {
+    scene.innerHTML = '';
+  }
+}
+
+// *** ALTERAÇÃO: buildFooterParts unificado ***
+// Formato: 📅 data • 🕒 início - fim [duração] • 📍 local
+function buildFooterParts(local) {
+  const parts = [];
+  if (game.startTime) {
+    const startDate = new Date(game.startTime);
+    parts.push(`📅 ${startDate.toLocaleDateString('pt-BR')}`);
+    if (game.endTime) {
+      const endDate = new Date(game.endTime);
+      const startStr = startDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const endStr = endDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      parts.push(`🕒 ${startStr} - ${endStr} [${formatDuration(game.startTime, game.endTime)}]`);
+    } else {
+      parts.push(`🕒 ${startDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+    }
+  } else {
+    const now = new Date();
+    parts.push(`📅 ${now.toLocaleDateString('pt-BR')}`);
+    parts.push(`🕒 ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+  }
+  if (local) parts.push(`📍 ${local}`);
+  return parts;
+}
+
+function buildShareSceneHTML(local) {
+  const sorted = [...game.players].sort((a, b) => b.totalScore - a.totalScore);
+
+  const tableClone = el('scoreTable').cloneNode(true);
+
+  const top3 = sorted.slice(0, 3);
+  const rankingRows = top3.map((p, i) => {
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+    return `
+      <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:10px;font-size:1.15rem;${i===0?'font-weight:800;':''}">
+        <span style="font-size:1.5rem;min-width:36px;text-align:center;">${medal}</span>
+        <span style="flex:1;font-weight:700;">${p.name}</span>
+        <span style="font-weight:700;"><strong>${p.totalScore}</strong> pts</span>
+      </div>
+    `;
+  }).join('');
+
+  const footerParts = buildFooterParts(local);
+
+  return `
+    <div style="width:fit-content;max-width:1400px;margin:0 auto;padding:28px;background:#0f1923;color:#e8eef4;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;text-align:center;color:#fff;">Jogo Russo</h1>
+      <div style="overflow-x:visible;border-radius:12px;border:1px solid #2f4054;background:#1a2634;">
+        ${tableClone.outerHTML}
+      </div>
+      <div style="margin-top:28px;">
+        <h2 style="margin:0 0 12px;font-size:1.3rem;font-weight:800;color:#fff;text-align:center;">Ranking - Top3</h2>
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:460px;margin:0 auto;">
+          ${rankingRows}
+        </div>
+      </div>
+      <p style="margin:22px 0 0;text-align:center;font-size:0.9rem;color:#8fa8bf;">${footerParts.join('  •  ')}</p>
+    </div>
+  `;
+}
+
+// *** ALTERAÇÃO: grid 2x260px + footer unificado ***
+function buildStatsSceneHTML(local) {
+  const sections = buildStatsSections();
+
+  const sectionsHtml = sections.map(sec => {
+    const sorted = sortSectionPlayers(sec);
+    const rows = sorted.map((item, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:8px;font-size:0.95rem;${i===0?'font-weight:800;':''}">
+        <span style="font-size:1.15rem;min-width:28px;text-align:center;">${medal}</span>
+        <span style="flex:1;font-weight:700;">${item.name}</span>
+        <span style="font-weight:700;white-space:nowrap;">${item.value} ${sec.suffix}</span>
+      </div>`;
+    }).join('');
+
+    return `<div>
+      <h3 style="margin:0 0 8px;font-size:0.95rem;font-weight:700;color:#4a9bda;">${sec.title}</h3>
+      <div style="display:flex;flex-direction:column;gap:5px;">${rows}</div>
+    </div>`;
+  }).join('');
+
+  const footerParts = buildFooterParts(local);
+
+  return `
+    <div style="width:fit-content;max-width:640px;margin:0 auto;padding:28px;background:#0f1923;color:#e8eef4;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;text-align:center;color:#fff;">Jogo Russo — Estatísticas</h1>
+      <div style="display:grid;grid-template-columns:260px 260px;gap:16px;">
+        ${sectionsHtml}
+      </div>
+      <p style="margin:24px 0 0;text-align:center;font-size:0.9rem;color:#8fa8bf;">${footerParts.join('  •  ')}</p>
+    </div>
+  `;
+}
+
+// *** ALTERAÇÃO: share sem title/text ***
+async function shareOrDownload(blob, fileName) {
+  const file = new File([blob], fileName, { type: blob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      console.warn('Share falhou, caindo no download:', err);
+    }
+  }
+  const a = document.createElement('a');
+  a.download = fileName;
+  a.style.display = 'none';
+  a.href = URL.createObjectURL(blob);
+  a.addEventListener('click', () => {
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+  document.body.appendChild(a);
+  a.click();
+}
+
+function updateNameInputs(count) {
+  const container = el('nameInputs');
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = `Jogador ${i + 1}`;
+    input.id = `playerName${i}`;
+    input.className = 'name-input';
+    container.appendChild(input);
+  }
+}
+
+function startGame() {
+  const count = parseInt(document.querySelector('.count-btn.active').dataset.count, 10);
+  const mode = document.querySelector('.mode-btn.active').dataset.mode;
+  const names = [];
+  for (let i = 0; i < count; i++) {
+    const v = el(`playerName${i}`).value.trim();
+    names.push(v || `Jogador ${i + 1}`);
+  }
+
+  const config = {
+    winPoints: parseInt(el('cfgWin').value, 10) || DEFAULT_CONFIG.winPoints,
+    trickPoints: parseInt(el('cfgTrick').value, 10) || DEFAULT_CONFIG.trickPoints,
+    penaltyPoints: parseInt(el('cfgPenalty').value, 10) || DEFAULT_CONFIG.penaltyPoints,
+    bonusPoints: parseInt(el('cfgBonus').value, 10) || DEFAULT_CONFIG.bonusPoints,
+  };
+
+  game = createGame(names, mode, config);
+  recalculateState();
+  game.phase = 'ready';
+  saveGame();
+  updateUI();
+}
+
+window.addEventListener('beforeunload', (event) => {
+  if (game && game.currentRound > 0) {
+    event.preventDefault();
+    event.returnValue = '';
+    return '';
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.count-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateNameInputs(parseInt(btn.dataset.count, 10));
+      updateTimeEstimate();
+    });
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      updateTimeEstimate();
+    });
+  });
+
+  updateNameInputs(5);
+  updateTimeEstimate();
+  updateRecoverButton();
+
+  el('startGameBtn').addEventListener('click', startGame);
+  el('recoverGameBtn').addEventListener('click', recoverSavedGame);
+  el('fixRoundBtn').addEventListener('click', deleteLastRound);
+  el('newGameBtn').addEventListener('click', newGame);
+});
+</script>
+</body>
+</html>
