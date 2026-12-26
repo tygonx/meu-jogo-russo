@@ -1,6 +1,7 @@
 // ============================================================
 // SUITS & CONSTANTS
 // ============================================================
+// Os naipes têm cores universais (preto / vermelho) — não mudam com o tema.
 const SUITS = [
   { icon: '♠', name: 'Espadas', color: '#000000' },
   { icon: '♥', name: 'Copas',   color: '#c0392b' },
@@ -12,6 +13,9 @@ const suitByIcon = icon => SUITS.find(s => s.icon === icon);
 const el = id => document.getElementById(id);
 const plural = (n, s, p) => n === 1 ? s : p;
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+// Lê um token do tema ativo (definido no :root do theme-*.css)
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const TIME_SHUFFLE = 60;
 const TIME_BID_PER_PLAYER = 15;
@@ -400,7 +404,7 @@ function buildTableHTML(g) {
       const s = suitByIcon(trumpIcon);
       if (s) content = `<span class="trump-suit-icon" style="color:${s.color}">${s.icon}</span><span class="trump-suit-name" style="color:${s.color}">${s.name}</span>`;
     }
-    html += `<td colspan="2" class="${classes.join(' ')}" style="background:#e8e8e8">${content}</td>`;
+    html += `<td colspan="2" class="${classes.join(' ')}" style="background:var(--trump-row-bg)">${content}</td>`;
   });
   html += '</tr>';
 
@@ -663,13 +667,9 @@ async function deleteLastRound() {
 }
 async function newGame() {
   if (game) {
-    const hasProgress = game.currentRound > 0 || game.phase !== 'ready';
-    const body = hasProgress
-      ? '<p>Tem certeza que deseja iniciar uma <strong>nova partida</strong>?</p><p>A partida atual será mantida no histórico.</p>'
-      : '<p>Tem certeza que deseja iniciar uma <strong>nova partida</strong>?</p>';
     const confirmed = await showModal({
       title: '🔄 Nova Partida',
-      body,
+      body: '<p>Tem certeza que deseja iniciar uma <strong>nova partida</strong>?</p><p>A partida atual será mantida no histórico.</p>',
       buttons: [
         { label: 'Cancelar', className: 'btn-secondary', value: false },
         { label: 'Sim, nova partida', className: 'btn-danger', value: true },
@@ -786,14 +786,14 @@ function showStatistics(gOverride = null) {
     const sorted = sortSectionPlayers(sec, gg);
     const rows = sorted.map((item, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:8px;font-size:0.92rem;${i===0?'font-weight:800;':''}">
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'var(--winner-grad-1)':'var(--modal-surface)'};border-radius:8px;font-size:0.92rem;${i===0?'font-weight:800;':''}">
         <span style="font-size:1.05rem;min-width:26px;">${medal}</span>
         <span style="flex:1;font-weight:700;">${escapeHtml(item.name)}</span>
         <span style="font-weight:600;white-space:nowrap;">${item.value} ${sec.suffix}</span>
       </div>`;
     }).join('');
     return `<div style="margin-bottom:14px;">
-      <h3 style="margin:0 0 6px;font-size:0.95rem;font-weight:700;color:#4a9bda;">${sec.title}</h3>
+      <h3 style="margin:0 0 6px;font-size:0.95rem;font-weight:700;color:var(--accent-bright);">${sec.title}</h3>
       <div style="display:flex;flex-direction:column;gap:4px;">${rows}</div>
     </div>`;
   }).join('');
@@ -815,7 +815,7 @@ async function shareResult(gOverride = null) {
   const scene = el('shareScene');
   scene.innerHTML = buildShareSceneHTML(gg);
   try {
-    const blob = await snapdom.toBlob(scene, { scale: 2, backgroundColor: '#0f1923', format: 'png' });
+    const blob = await snapdom.toBlob(scene, { scale: 2, backgroundColor: cssVar('--bg'), format: 'png' });
     await shareOrDownload(blob, `jogo-russo-${new Date().toISOString().slice(0,10)}.png`);
   } catch (err) {
     console.error('Erro:', err);
@@ -827,7 +827,7 @@ async function shareStats(gOverride = null) {
   const scene = el('shareScene');
   scene.innerHTML = buildStatsSceneHTML(gg);
   try {
-    const blob = await snapdom.toBlob(scene, { scale: 2, backgroundColor: '#0f1923', format: 'png' });
+    const blob = await snapdom.toBlob(scene, { scale: 2, backgroundColor: cssVar('--bg'), format: 'png' });
     await shareOrDownload(blob, `jogo-russo-estat-${new Date().toISOString().slice(0,10)}.png`);
   } catch (err) {
     console.error('Erro:', err);
@@ -861,7 +861,7 @@ function buildShareSceneHTML(g) {
   const top3 = sorted.slice(0, 3);
   const rankingRows = top3.map((p, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
-    return `<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:10px;font-size:1.15rem;${i===0?'font-weight:800;':''}">
+    return `<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:${i===0?cssVar('--winner-grad-1'):cssVar('--surface')};border-radius:10px;font-size:1.15rem;${i===0?'font-weight:800;':''}">
       <span style="font-size:1.5rem;min-width:36px;text-align:center;">${medal}</span>
       <span style="flex:1;font-weight:700;">${escapeHtml(p.name)}</span>
       <span style="font-weight:700;"><strong>${p.totalScore}</strong> pts</span>
@@ -869,21 +869,21 @@ function buildShareSceneHTML(g) {
   }).join('');
   const footerParts = buildFooterParts(g);
   return `
-    <div style="width:fit-content;max-width:1400px;margin:0 auto;padding:28px;background:#0f1923;color:#e8eef4;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
-      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;">
+    <div style="width:fit-content;max-width:1400px;margin:0 auto;padding:28px;background:${cssVar('--bg')};color:${cssVar('--ink')};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:${cssVar('--ink-strong')};display:flex;align-items:center;justify-content:center;gap:10px;">
         <img src="icon192.png" style="width:30px;height:30px;border-radius:7px;" alt="">
         Jogo Russo
       </h1>
-      <div style="overflow-x:visible;border-radius:12px;border:1px solid #2f4054;background:#1a2634;">
+      <div style="overflow-x:visible;border-radius:12px;border:1px solid ${cssVar('--border')};background:${cssVar('--surface')};">
         <table>${tableHtml}</table>
       </div>
       <div style="margin-top:28px;">
-        <h2 style="margin:0 0 12px;font-size:1.3rem;font-weight:800;color:#fff;text-align:center;">Ranking - Top3</h2>
+        <h2 style="margin:0 0 12px;font-size:1.3rem;font-weight:800;color:${cssVar('--ink-strong')};text-align:center;">Ranking - Top3</h2>
         <div style="display:flex;flex-direction:column;gap:8px;max-width:460px;margin:0 auto;">
           ${rankingRows}
         </div>
       </div>
-      <p style="margin:22px 0 0;text-align:center;font-size:0.9rem;color:#8fa8bf;">${footerParts.join('  •  ')}</p>
+      <p style="margin:22px 0 0;text-align:center;font-size:0.9rem;color:${cssVar('--ink-2')};">${footerParts.join('  •  ')}</p>
     </div>`;
 }
 function buildStatsSceneHTML(g) {
@@ -892,28 +892,28 @@ function buildStatsSceneHTML(g) {
     const sorted = sortSectionPlayers(sec, g);
     const rows = sorted.map((item, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'#2b8a3e':'#0f1923'};border-radius:8px;font-size:0.95rem;${i===0?'font-weight:800;':''}">
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?cssVar('--winner-grad-1'):cssVar('--surface')};border-radius:8px;font-size:0.95rem;${i===0?'font-weight:800;':''}">
         <span style="font-size:1.15rem;min-width:28px;text-align:center;">${medal}</span>
         <span style="flex:1;font-weight:700;">${escapeHtml(item.name)}</span>
         <span style="font-weight:700;white-space:nowrap;">${item.value} ${sec.suffix}</span>
       </div>`;
     }).join('');
     return `<div>
-      <h3 style="margin:0 0 8px;font-size:0.95rem;font-weight:700;color:#4a9bda;">${sec.title}</h3>
+      <h3 style="margin:0 0 8px;font-size:0.95rem;font-weight:700;color:${cssVar('--accent-bright')};">${sec.title}</h3>
       <div style="display:flex;flex-direction:column;gap:5px;">${rows}</div>
     </div>`;
   }).join('');
   const footerParts = buildFooterParts(g);
   return `
-    <div style="width:fit-content;max-width:640px;margin:0 auto;padding:28px;background:#0f1923;color:#e8eef4;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
-      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;">
+    <div style="width:fit-content;max-width:640px;margin:0 auto;padding:28px;background:${cssVar('--bg')};color:${cssVar('--ink')};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
+      <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:${cssVar('--ink-strong')};display:flex;align-items:center;justify-content:center;gap:10px;">
         <img src="icon192.png" style="width:30px;height:30px;border-radius:7px;" alt="">
         Jogo Russo — Estatísticas
       </h1>
       <div style="display:grid;grid-template-columns:260px 260px;gap:16px;">
         ${sectionsHtml}
       </div>
-      <p style="margin:24px 0 0;text-align:center;font-size:0.9rem;color:#8fa8bf;">${footerParts.join('  •  ')}</p>
+      <p style="margin:24px 0 0;text-align:center;font-size:0.9rem;color:${cssVar('--ink-2')};">${footerParts.join('  •  ')}</p>
     </div>`;
 }
 async function shareOrDownload(blob, fileName) {
@@ -945,7 +945,7 @@ function showHistory() {
   modal.querySelector('.modal-header').textContent = '📂 Histórico de Partidas';
 
   if (history.length === 0) {
-    modal.querySelector('.modal-body').innerHTML = '<p style="text-align:center;color:#8fa8bf;padding:20px 0;">Nenhuma partida registrada ainda.</p>';
+    modal.querySelector('.modal-body').innerHTML = '<p style="text-align:center;color:var(--modal-ink-2);padding:20px 0;">Nenhuma partida registrada ainda.</p>';
     const footer = modal.querySelector('.modal-footer');
     footer.innerHTML = '';
     const closeBtn = document.createElement('button');
@@ -966,13 +966,13 @@ function showHistory() {
 
     let statusLine;
     if (isFinished) {
-		const sortedPlayers = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
-		const maxScore = Math.max(...sortedPlayers.map(p => p.totalScore));
-		const winners = sortedPlayers.filter(p => p.totalScore === maxScore);
-		const winnersNames = winners.map(w => escapeHtml(w.name)).join(', ');
-		const winnersInfo = `${winnersNames} (${maxScore} pts)`;
-		const duration = g.endTime ? ` • ${formatDuration(g.startTime, g.endTime)}` : '';
-		statusLine = `🏆 ${winnersInfo}${duration}`;
+      const sortedPlayers = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
+      const maxScore = Math.max(...sortedPlayers.map(p => p.totalScore));
+      const winners = sortedPlayers.filter(p => p.totalScore === maxScore);
+      const winnersNames = winners.map(w => escapeHtml(w.name)).join(', ');
+      const winnersInfo = `${winnersNames} (${maxScore} pts)`;
+      const duration = g.endTime ? ` • ${formatDuration(g.startTime, g.endTime)}` : '';
+      statusLine = `🏆 ${winnersInfo}${duration}`;
     } else {
       statusLine = `⏳ Rodada ${g.currentRound + 1} de ${g.rounds.length}`;
     }
@@ -1037,12 +1037,12 @@ async function deleteHistoricalGame(id) {
 
   let infoHtml;
   if (isFinished) {
-		const sorted = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
-		const maxScore = Math.max(...sorted.map(p => p.totalScore));
-		const winners = sorted.filter(p => p.totalScore === maxScore);
-		const winnersNames = winners.map(w => `<strong>${escapeHtml(w.name)}</strong>`).join(', ');
-		const winnersInfo = `${winnersNames} (${maxScore} pts)`;
-		infoHtml = `<p>🏆 ${winners.length > 1 ? 'Vencedores' : 'Vencedor'}: ${winnersInfo}</p>`;
+    const sorted = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
+    const maxScore = Math.max(...sorted.map(p => p.totalScore));
+    const winners = sorted.filter(p => p.totalScore === maxScore);
+    const winnersNames = winners.map(w => `<strong>${escapeHtml(w.name)}</strong>`).join(', ');
+    const winnersInfo = `${winnersNames} (${maxScore} pts)`;
+    infoHtml = `<p>🏆 ${winners.length > 1 ? 'Vencedores' : 'Vencedor'}: ${winnersInfo}</p>`;
   } else {
     infoHtml = `<p>⏳ Em andamento — rodada ${g.currentRound + 1} de ${g.rounds.length}</p>`;
   }
@@ -1240,7 +1240,7 @@ function boot() {
       link.href = '#';
       link.className = 'install-note install-skip-link';
       link.textContent = 'Acessar diretamente pelo navegador';
-      link.style.cssText = 'display:block; margin-top:12px; color:#8fa8bf; text-decoration:underline; cursor:pointer; font-size:0.85rem;';
+      link.style.cssText = 'display:block; margin-top:12px; color:var(--ink-2); text-decoration:underline; cursor:pointer; font-size:0.85rem;';
       link.onclick = (e) => {
         e.preventDefault();
         el('installScreen').classList.remove('active');

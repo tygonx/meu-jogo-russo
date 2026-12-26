@@ -1,8 +1,10 @@
-const CACHE_NAME = 'jogo-russo-v5';
+const CACHE_NAME = 'jogo-russo-v0.5';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './theme-dark.css',
+  './theme-light.css',
   './app.js',
   './snapdom.js',
   './manifest.json',
@@ -36,11 +38,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Navegação: network-first, fallback para index.html em cache
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() => caches.match('./index.html'))
@@ -48,7 +48,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Demais arquivos: cache-first, atualiza em background
   event.respondWith(
     caches.match(req).then(cached => {
       if (cached) return cached;

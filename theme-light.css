@@ -1,0 +1,87 @@
+:root {
+  /* Base */
+  --bg: #F3EEE6;
+  --surface: #FAF7F1;
+  --surface-2: #EAE3D5;
+  --surface-hover: #DDD4C3;
+  --border: #D6CCBC;
+
+  /* Texto */
+  --ink-strong: #3A1E3F;
+  --ink: #3A1E3F;
+  --ink-2: #6B4D72;
+  --ink-3: #8C7189;
+
+  /* Cabeçalho da tabela — bloco estrutural escuro */
+  --th-bg: #3A1E3F;
+  --th-fg: #F3EEE6;
+  --th-fg-2: #B8A2B8;
+
+  /* Accent (Laranja Papaia) */
+  --accent: #FF6420;
+  --accent-hover: #E55514;
+  --accent-fg: #FFFFFF;
+  --accent-bright: #D94E10;
+
+  /* Success (verde) */
+  --success: #2E7D4F;
+  --success-hover: #256640;
+  --success-fg: #FFFFFF;
+  --success-bg: #D6EDDD;
+  --success-cell-fg: #1F5730;
+
+  /* Danger (vermelho tijolo) */
+  --danger: #C43A2B;
+  --danger-hover: #A82F22;
+  --danger-fg: #FFFFFF;
+  --danger-bg: #FADDD8;
+  --danger-cell-fg: #8E1E14;
+
+  /* Warning (ocre) */
+  --warning: #D69A1F;
+  --warning-bg: #FBEDCC;
+  --warning-fg: #8A5C0A;
+
+  /* Linhas específicas da tabela */
+  --current-row-bg: #FFE5D6;
+  --trump-row-bg: #EAE3D5;
+  --trump-row-fg: #3A1E3F;
+  --final-total-bg: #3A1E3F;
+  --final-total-fg: #FF6420;
+  --final-total-label-fg: #F3EEE6;
+  --future-fg: #B8A995;
+
+  /* Banner do vencedor */
+  --winner-grad-1: #2E7D4F;
+  --winner-grad-2: #3D8E5E;
+  --winner-fg: #FFFFFF;
+  --winner-score-fg: #D6EDDD;
+  --shadow-winner: rgba(46, 125, 79, 0.30);
+
+  /* Modal — ainda escuro no tema light (foco) */
+  --modal-bg: #2A1530;
+  --modal-ink-strong: #FAF7F1;
+  --modal-ink: #EAE3D5;
+  --modal-ink-2: #A88BA8;
+  --modal-surface: #1A0A1F;
+  --modal-border: #4A2E50;
+  --modal-btn-bg: #4A2E50;
+  --modal-btn-hover: #5A3A60;
+  --modal-btn-fg: #F3EEE6;
+
+  /* Botões secundários (fora do modal) */
+  --btn-secondary-bg: #EAE3D5;
+  --btn-secondary-hover: #DDD4C3;
+  --btn-secondary-fg: #3A1E3F;
+
+  /* Overlay do modal */
+  --overlay: rgba(42, 21, 48, 0.85);
+
+  /* Sombras */
+  --shadow-card: rgba(58, 30, 63, 0.10);
+  --shadow-modal: rgba(58, 30, 63, 0.30);
+  --shadow-sticky: rgba(58, 30, 63, 0.12);
+
+  /* Barra de ações sticky */
+  --sticky-bg: #F3EEE6;
+}

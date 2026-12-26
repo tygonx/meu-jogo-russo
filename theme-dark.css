@@ -1,0 +1,87 @@
+:root {
+  /* Base */
+  --bg: #0f1923;
+  --surface: #1a2634;
+  --surface-2: #263445;
+  --surface-hover: #3a4a5c;
+  --border: #2f4054;
+
+  /* Texto */
+  --ink-strong: #ffffff;
+  --ink: #e8eef4;
+  --ink-2: #8fa8bf;
+  --ink-3: #b4c7da;
+
+  /* Cabeçalho da tabela */
+  --th-bg: #24334a;
+  --th-fg: #cfe0ef;
+  --th-fg-2: #8fa8bf;
+
+  /* Accent */
+  --accent: #2a6b9e;
+  --accent-hover: #3a7fb8;
+  --accent-fg: #ffffff;
+  --accent-bright: #4a9bda;
+
+  /* Success */
+  --success: #2b8a3e;
+  --success-hover: #37a050;
+  --success-fg: #ffffff;
+  --success-bg: #1f5130;
+  --success-cell-fg: #7fe89e;
+
+  /* Danger */
+  --danger: #a12b2b;
+  --danger-hover: #c43a3a;
+  --danger-fg: #ffffff;
+  --danger-bg: #5a1f1f;
+  --danger-cell-fg: #f5a3a3;
+
+  /* Warning */
+  --warning: #f0a030;
+  --warning-bg: #4a2020;
+  --warning-fg: #f5a3a3;
+
+  /* Linhas específicas da tabela */
+  --current-row-bg: #223a52;
+  --trump-row-bg: #e8e8e8;
+  --trump-row-fg: #000000;
+  --final-total-bg: #1a2634;
+  --final-total-fg: #4a9bda;
+  --final-total-label-fg: #ffffff;
+  --future-fg: #4a5a6c;
+
+  /* Banner do vencedor */
+  --winner-grad-1: #2b8a3e;
+  --winner-grad-2: #37a050;
+  --winner-fg: #ffffff;
+  --winner-score-fg: #d0f0d8;
+  --shadow-winner: rgba(43, 138, 62, 0.45);
+
+  /* Modal */
+  --modal-bg: #1a2634;
+  --modal-ink-strong: #ffffff;
+  --modal-ink: #e8eef4;
+  --modal-ink-2: #8fa8bf;
+  --modal-surface: #0f1923;
+  --modal-border: #2f4054;
+  --modal-btn-bg: #3a4a5c;
+  --modal-btn-hover: #4a5a6c;
+  --modal-btn-fg: #e8eef4;
+
+  /* Botões secundários (fora do modal) */
+  --btn-secondary-bg: #3a4a5c;
+  --btn-secondary-hover: #4a5a6c;
+  --btn-secondary-fg: #e8eef4;
+
+  /* Overlay do modal */
+  --overlay: rgba(0, 0, 0, 0.75);
+
+  /* Sombras */
+  --shadow-card: rgba(0, 0, 0, 0.50);
+  --shadow-modal: rgba(0, 0, 0, 0.70);
+  --shadow-sticky: rgba(0, 0, 0, 0.50);
+
+  /* Barra de ações sticky */
+  --sticky-bg: #0f1923;
+}

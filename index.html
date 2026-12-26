@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Jogo Russo (Oh Hell) — Condutor de Partida</title>
-<meta name="theme-color" content="#0f1923">
+<meta name="theme-color" content="#3A1E3F">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Jogo Russo">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon180apple.png">
 <link rel="icon" href="icon32.png">
+<!-- Tema ativo: troque "theme-light.css" por "theme-dark.css" para alternar -->
+<link rel="stylesheet" href="theme-light.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -119,7 +121,7 @@
       <div class="recover-info" id="recoverInfo"></div>
     </button>
 
-    <button id="historyBtn" class="btn btn-secondary big start-btn">
+    <button id="historyBtn" class="btn btn-secondary big start-btn" style="margin-top:8px;">
       <div class="start-btn-title">📂 Histórico de Partidas</div>
       <div class="start-btn-subtitle" id="historyCount">Nenhuma partida salva</div>
     </button>
