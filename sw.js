@@ -1,13 +1,18 @@
-const CACHE_NAME = 'jogo-russo-v0.6';
+const CACHE_NAME = 'jogo-russo-v0.7';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './theme-dark.css',
   './theme-light.css',
-  './app.js',
+  './storage.js',
+  './game.js',
+  './ui.js',
+  './views.js',
+  './share.js',
   './snapdom.js',
   './manifest.json',
+  './sw.js',
   './icon512.png',
   './icon192.png',
   './icon180apple.png',

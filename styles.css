@@ -371,3 +371,24 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
   .number-picker .picker-btn { width: 48px; height: 48px; font-size: 1.7rem; }
   .number-picker .picker-value { width: 80px; min-width: 80px; font-size: 1.8rem; }
 }
+
+/* ====== THEME SELECTOR ====== */
+.theme-buttons { display: flex; gap: 10px; }
+.theme-btn {
+  flex: 1; padding: 12px; background: var(--surface-2); border: 2px solid transparent;
+  border-radius: 12px; cursor: pointer; text-align: center; color: var(--ink-3); transition: 0.15s;
+}
+.theme-btn.active { border-color: var(--accent-bright); color: var(--ink-strong); }
+.theme-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+.theme-swatches { display: flex; gap: 4px; justify-content: center; }
+.swatch {
+  display: inline-block; width: 16px; height: 16px; border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.15);
+}
+/* Fixed — these show the colors of EACH theme, not the active one */
+.swatch-light-bg     { background: #F3EEE6; }
+.swatch-light-ink    { background: #3A1E3F; }
+.swatch-light-accent { background: #FF6420; }
+.swatch-dark-bg      { background: #0f1923; }
+.swatch-dark-ink     { background: #e8eef4; }
+.swatch-dark-accent  { background: #2a6b9e; }

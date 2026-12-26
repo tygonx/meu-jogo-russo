@@ -4,15 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Jogo Russo (Oh Hell) — Condutor de Partida</title>
-<meta name="theme-color" content="#3A1E3F">
+<meta name="theme-color" content="#0f1923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Jogo Russo">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon180apple.png">
 <link rel="icon" href="icon32.png">
-<!-- Tema ativo: troque "theme-light.css" por "theme-dark.css" para alternar -->
-<link rel="stylesheet" href="theme-light.css">
+<link rel="stylesheet" id="themeStyle" href="theme-dark.css">
+<script>
+  try {
+    if (localStorage.getItem('jogoRusso_theme') === 'light') {
+      document.getElementById('themeStyle').href = 'theme-light.css';
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = '#F3EEE6';
+    }
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -38,7 +46,7 @@
       <div class="install-method">
         <div class="install-method-head">🍎 iPhone / iPad</div>
         <div class="install-method-steps">
-          Abra no <strong>Safari</strong>, toque em <strong>Compartilhar</strong> (📤) e escolha <strong>"Adicionar à Tela de Início"</strong>.
+          Abra no <strong>Safari</strong>, toque em <strong>Compartilhar</strong> (□↑) e escolha <strong>"Adicionar à Tela de Início"</strong>.
         </div>
       </div>
     </div>
@@ -51,7 +59,7 @@
 <div id="setupScreen" class="screen">
   <div class="setup-card">
     <h1 class="app-title"><img src="icon192.png" alt="" class="app-title-icon"> Jogo Russo</h1>
-    <p class="subtitle">Oh Hell — Condutor de Partida</p>
+    <p class="subtitle">Condutor de Partida - versão <span id="appVersion">…</span></p>
 
     <div class="form-group">
       <label>Modo de Jogo</label>
@@ -109,6 +117,29 @@
           </div>
         </div>
       </details>
+      <details class="config-details" style="margin-top:8px;">
+        <summary>🎨 Tema</summary>
+        <div class="config-fields">
+          <div class="theme-buttons">
+            <button type="button" class="theme-btn" data-theme="light">
+              <div class="theme-title">Light</div>
+              <div class="theme-swatches">
+                <span class="swatch swatch-light-bg"></span>
+                <span class="swatch swatch-light-ink"></span>
+                <span class="swatch swatch-light-accent"></span>
+              </div>
+            </button>
+            <button type="button" class="theme-btn" data-theme="dark">
+              <div class="theme-title">Dark</div>
+              <div class="theme-swatches">
+                <span class="swatch swatch-dark-bg"></span>
+                <span class="swatch swatch-dark-ink"></span>
+                <span class="swatch swatch-dark-accent"></span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </details>
     </div>
 
     <button id="startGameBtn" class="btn btn-primary big start-btn">
@@ -163,6 +194,10 @@
 <div id="shareScene" aria-hidden="true"></div>
 
 <script src="snapdom.js"></script>
-<script src="app.js"></script>
+<script src="storage.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+<script src="views.js"></script>
+<script src="share.js"></script>
 </body>
 </html>
