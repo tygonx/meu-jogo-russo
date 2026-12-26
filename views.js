@@ -39,6 +39,13 @@ function showFinalStandings(gOverride = null) {
     </div>`;
   }).join('');
 
+  let footerLine = '';
+  if (gg.startTime) {
+    const startStr = new Date(gg.startTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dur = formatDuration(gg.startTime, gg.endTime);
+    footerLine = dur ? `🕒 Início: ${startStr} - Duração ${dur}` : `🕒 Início: ${startStr}`;
+  }
+
   const body = `
     <div class="winner-banner">
       <div class="winner-trophy">🏆</div>
@@ -46,7 +53,7 @@ function showFinalStandings(gOverride = null) {
       <div class="winner-score">${topScore} pontos</div>
     </div>
     <div class="final-standing">${rows}</div>
-    <p class="range-hint" style="margin-top:16px; text-align:center;">Feche para ver a tabela completa.</p>
+    ${footerLine ? `<p class="range-hint" style="margin-top:16px; text-align:center;">${footerLine}</p>` : ''}
   `;
   return showModal({
     title: '🏆 Fim de Jogo!',
