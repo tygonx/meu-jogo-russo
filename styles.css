@@ -132,7 +132,7 @@ body { background: var(--bg); color: var(--ink); min-height: 100vh; }
 #historyBtn { margin-top: 16px; } 
 
 /* ====== GAME SCREEN ====== */
-#gameScreen.active { display: block; }
+#gameScreen.active { display: block; max-width: 900px; margin: 0 auto; }
 .game-header {
   background: var(--surface); border-radius: 16px; padding: 16px; margin-bottom: 12px;
 }
