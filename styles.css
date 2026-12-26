@@ -120,11 +120,13 @@ body { background: #0f1923; color: #e8eef4; min-height: 100vh; }
 .start-btn-subtitle { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
 
 .recover-btn {
-  margin-top: 16px; flex-direction: column; gap: 2px;
+  flex-direction: column; gap: 2px;
   background: #3a4a5c; color: #e8eef4; display: none;
-}}
+}
 .recover-btn.visible { display: inline-flex; }
 .recover-btn .recover-info { font-size: 0.72rem; opacity: 0.7; font-weight: 400; }
+#startGameBtn { margin-bottom: 16px; }
+#historyBtn { margin-top: 16px; }
 
 /* ====== GAME SCREEN ====== */
 #gameScreen.active { display: block; }
