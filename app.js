@@ -875,7 +875,7 @@ function buildShareSceneHTML(g) {
         Jogo Russo
       </h1>
       <div style="overflow-x:visible;border-radius:12px;border:1px solid #2f4054;background:#1a2634;">
-        ${tableHtml}
+        <table>${tableHtml}</table>
       </div>
       <div style="margin-top:28px;">
         <h2 style="margin:0 0 12px;font-size:1.3rem;font-weight:800;color:#fff;text-align:center;">Ranking - Top3</h2>
