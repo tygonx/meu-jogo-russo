@@ -18,7 +18,7 @@ const cssVar = name => getComputedStyle(document.documentElement).getPropertyVal
 
 const TIME_SHUFFLE = 60;
 const TIME_BID_PER_PLAYER = 15;
-const TIME_TRICK = 11;
+const TIME_TRICK_PER_PLAYER = 10;
 
 const DEFAULT_CONFIG = { winPoints: 50, trickPoints: 10, penaltyPoints: -10, bonusPoints: 100 };
 

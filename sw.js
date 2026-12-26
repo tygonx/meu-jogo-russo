@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jogo-russo-v0.74';
+const CACHE_NAME = 'jogo-russo-v0.75';
 const ASSETS = [
   './',
   './index.html',

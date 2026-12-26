@@ -346,14 +346,21 @@ function estimateTimeSeconds(count, mode) {
   const seq = generateCardSequence(count, mode);
   const rounds = seq.length;
   const totalCards = seq.reduce((a, b) => a + b, 0);
-  return rounds * TIME_SHUFFLE + rounds * count * TIME_BID_PER_PLAYER + totalCards * TIME_TRICK;
+  const raw = rounds * TIME_SHUFFLE
+            + rounds * count * TIME_BID_PER_PLAYER
+            + totalCards * count * TIME_TRICK_PER_PLAYER;
+  // Partidas longas entram em "ritmo": o custo médio por rodada diminui
+  // à medida que as rodadas aumentam. 14 rodadas (4p curto) → fator 1.00;
+  // 30 rodadas (6p completo) → fator 0.84.
+  const flow = Math.max(0.5, 1.14 - rounds / 100);
+  return raw * flow;
 }
 function formatTimeEstimate(count, mode) {
   const seconds = estimateTimeSeconds(count, mode);
   const minutes = seconds / 60;
   const e = Math.round(minutes / 5) * 5;
-  const low = Math.max(5, e - 10);
-  const high = e + 10;
+  const low = Math.max(5, Math.round(e * 0.85 / 5) * 5);
+  const high = Math.round(e * 1.15 / 5) * 5;
   return `(de ${low} min a ${high} min)`;
 }
 function updateTimeEstimate() {
