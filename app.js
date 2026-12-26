@@ -1,12 +1,12 @@
 // ============================================================
 // SUITS & CONSTANTS
 // ============================================================
-// Os naipes têm cores universais (preto / vermelho) — não mudam com o tema.
+// Os naipes têm cores universais (preto / vermelho) — definidas no CSS do tema.
 const SUITS = [
-  { icon: '♠', name: 'Espadas', color: '#000000' },
-  { icon: '♥', name: 'Copas',   color: '#c0392b' },
-  { icon: '♦', name: 'Ouros',   color: '#c0392b' },
-  { icon: '♣', name: 'Paus',    color: '#000000' },
+  { icon: '♠', name: 'Espadas', class: 'suit-black' },
+  { icon: '♥', name: 'Copas',   class: 'suit-red' },
+  { icon: '♦', name: 'Ouros',   class: 'suit-red' },
+  { icon: '♣', name: 'Paus',    class: 'suit-black' },
 ];
 const suitByIcon = icon => SUITS.find(s => s.icon === icon);
 
@@ -301,8 +301,8 @@ async function askLastTricks(playerName, maxCards, bid, required, canUndo) {
 async function askTrump(playerName) {
   const buttonsHtml = SUITS.map(s => `
     <button class="trump-btn" data-suit="${s.icon}">
-      <span class="trump-icon" style="color:${s.color}">${s.icon}</span>
-      <span class="trump-name" style="color:${s.color}">${s.name}</span>
+      <span class="trump-icon ${s.class}">${s.icon}</span>
+      <span class="trump-name ${s.class}">${s.name}</span>
     </button>`).join('');
   const body = `
     <p class="player-name">${escapeHtml(playerName)}</p>
@@ -402,7 +402,7 @@ function buildTableHTML(g) {
     let content = '—';
     if (trumpIcon) {
       const s = suitByIcon(trumpIcon);
-      if (s) content = `<span class="trump-suit-icon" style="color:${s.color}">${s.icon}</span><span class="trump-suit-name" style="color:${s.color}">${s.name}</span>`;
+      if (s) content = `<span class="trump-suit-icon ${s.class}">${s.icon}</span><span class="trump-suit-name ${s.class}">${s.name}</span>`;
     }
     html += `<td colspan="2" class="${classes.join(' ')}" style="background:var(--trump-row-bg)">${content}</td>`;
   });
@@ -786,7 +786,9 @@ function showStatistics(gOverride = null) {
     const sorted = sortSectionPlayers(sec, gg);
     const rows = sorted.map((item, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?'var(--winner-grad-1)':'var(--modal-surface)'};border-radius:8px;font-size:0.92rem;${i===0?'font-weight:800;':''}">
+      const bg = i === 0 ? 'var(--winner-rank-bg)' : 'var(--modal-surface)';
+      const colorStyle = i === 0 ? 'color:var(--winner-rank-fg);' : '';
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${bg};${colorStyle}border-radius:8px;font-size:0.92rem;${i===0?'font-weight:800;':''}">
         <span style="font-size:1.05rem;min-width:26px;">${medal}</span>
         <span style="flex:1;font-weight:700;">${escapeHtml(item.name)}</span>
         <span style="font-weight:600;white-space:nowrap;">${item.value} ${sec.suffix}</span>
@@ -802,7 +804,7 @@ function showStatistics(gOverride = null) {
     body: html,
     buttons: [
       { label: 'Compartilhar', className: 'btn-success', value: 'SHARE' },
-      { label: 'Fechar', className: 'btn-primary', value: true },
+      { label: 'Fechar', className: 'btn-secondary', value: true },
     ],
   }).then(result => { if (result === 'SHARE') shareStats(gg); });
 }
@@ -861,7 +863,9 @@ function buildShareSceneHTML(g) {
   const top3 = sorted.slice(0, 3);
   const rankingRows = top3.map((p, i) => {
     const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
-    return `<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:${i===0?cssVar('--winner-grad-1'):cssVar('--surface')};border-radius:10px;font-size:1.15rem;${i===0?'font-weight:800;':''}">
+    const bg = i === 0 ? cssVar('--winner-rank-bg') : cssVar('--surface');
+    const color = i === 0 ? cssVar('--winner-rank-fg') : cssVar('--ink');
+    return `<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:${bg};color:${color};border-radius:10px;font-size:1.15rem;${i===0?'font-weight:800;':''}">
       <span style="font-size:1.5rem;min-width:36px;text-align:center;">${medal}</span>
       <span style="flex:1;font-weight:700;">${escapeHtml(p.name)}</span>
       <span style="font-weight:700;"><strong>${p.totalScore}</strong> pts</span>
@@ -892,7 +896,9 @@ function buildStatsSceneHTML(g) {
     const sorted = sortSectionPlayers(sec, g);
     const rows = sorted.map((item, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${i===0?cssVar('--winner-grad-1'):cssVar('--surface')};border-radius:8px;font-size:0.95rem;${i===0?'font-weight:800;':''}">
+      const bg = i === 0 ? cssVar('--winner-rank-bg') : cssVar('--surface');
+      const color = i === 0 ? cssVar('--winner-rank-fg') : cssVar('--ink');
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${bg};color:${color};border-radius:8px;font-size:0.95rem;${i===0?'font-weight:800;':''}">
         <span style="font-size:1.15rem;min-width:28px;text-align:center;">${medal}</span>
         <span style="flex:1;font-weight:700;">${escapeHtml(item.name)}</span>
         <span style="font-weight:700;white-space:nowrap;">${item.value} ${sec.suffix}</span>
@@ -950,7 +956,7 @@ function showHistory() {
     footer.innerHTML = '';
     const closeBtn = document.createElement('button');
     closeBtn.textContent = 'Fechar';
-    closeBtn.className = 'btn btn-primary';
+    closeBtn.className = 'btn btn-secondary';
     closeBtn.onclick = () => modal.classList.remove('active');
     footer.appendChild(closeBtn);
     modal.classList.add('active');
@@ -1010,7 +1016,7 @@ function showHistory() {
 
   const closeBtn = document.createElement('button');
   closeBtn.textContent = 'Fechar';
-  closeBtn.className = 'btn btn-primary';
+  closeBtn.className = 'btn btn-secondary';
   closeBtn.onclick = () => modal.classList.remove('active');
   footer.appendChild(closeBtn);
 

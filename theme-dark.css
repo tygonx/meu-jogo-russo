@@ -27,6 +27,8 @@
   --success: #2b8a3e;
   --success-hover: #37a050;
   --success-fg: #ffffff;
+
+  /* Palpite vitorioso */
   --success-bg: #1f5130;
   --success-cell-fg: #7fe89e;
 
@@ -34,6 +36,8 @@
   --danger: #a12b2b;
   --danger-hover: #c43a3a;
   --danger-fg: #ffffff;
+
+  /* Palpite errado */
   --danger-bg: #5a1f1f;
   --danger-cell-fg: #f5a3a3;
 
@@ -41,6 +45,10 @@
   --warning: #f0a030;
   --warning-bg: #4a2020;
   --warning-fg: #f5a3a3;
+
+  /* Bônus (célula) */
+  --bonus-bg: #2b8a3e;
+  --bonus-fg: #ffffff;
 
   /* Linhas específicas da tabela */
   --current-row-bg: #223a52;
@@ -58,6 +66,10 @@
   --winner-score-fg: #d0f0d8;
   --shadow-winner: rgba(43, 138, 62, 0.45);
 
+  /* Ranking de vencedores (modal + imagens) */
+  --winner-rank-bg: #2b8a3e;
+  --winner-rank-fg: #ffffff;
+
   /* Modal */
   --modal-bg: #1a2634;
   --modal-ink-strong: #ffffff;
@@ -65,11 +77,8 @@
   --modal-ink-2: #8fa8bf;
   --modal-surface: #0f1923;
   --modal-border: #2f4054;
-  --modal-btn-bg: #3a4a5c;
-  --modal-btn-hover: #4a5a6c;
-  --modal-btn-fg: #e8eef4;
 
-  /* Botões secundários (fora do modal) */
+  /* Botões secundários */
   --btn-secondary-bg: #3a4a5c;
   --btn-secondary-hover: #4a5a6c;
   --btn-secondary-fg: #e8eef4;
@@ -84,4 +93,20 @@
 
   /* Barra de ações sticky */
   --sticky-bg: #0f1923;
+
+  /* Botões de escolha de trunfo */
+  --trump-btn-bg: #e8e8e8;
+  --trump-btn-border: #c8c8c8;
+  --trump-btn-hover-bg: #ffffff;
+  --trump-btn-hover-border: #4a9bda;
+
+  /* Naipes (universais — iguais em ambos os temas) */
+  --suit-black: #000000;
+  --suit-red: #c0392b;
+
+  /* Badges do histórico */
+  --badge-finished-bg: #2b8a3e;
+  --badge-finished-fg: #ffffff;
+  --badge-in-progress-bg: #8a6b2b;
+  --badge-in-progress-fg: #ffffff;
 }

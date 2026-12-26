@@ -12,35 +12,43 @@
   --ink-2: #6B4D72;
   --ink-3: #8C7189;
 
-  /* Cabeçalho da tabela — bloco estrutural escuro */
+  /* Cabeçalho da tabela */
   --th-bg: #3A1E3F;
   --th-fg: #F3EEE6;
   --th-fg-2: #B8A2B8;
 
-  /* Accent (Laranja Papaia) */
+  /* Accent */
   --accent: #FF6420;
   --accent-hover: #E55514;
   --accent-fg: #FFFFFF;
   --accent-bright: #D94E10;
 
-  /* Success (verde) */
+  /* Success */
   --success: #2E7D4F;
   --success-hover: #256640;
   --success-fg: #FFFFFF;
-  --success-bg: #D6EDDD;
-  --success-cell-fg: #1F5730;
 
-  /* Danger (vermelho tijolo) */
+  /* Palpite vitorioso — verde um pouco mais forte que antes */
+  --success-bg: #C7E2CF;
+  --success-cell-fg: #1A4A28;
+
+  /* Danger */
   --danger: #C43A2B;
   --danger-hover: #A82F22;
   --danger-fg: #FFFFFF;
-  --danger-bg: #FADDD8;
-  --danger-cell-fg: #8E1E14;
 
-  /* Warning (ocre) */
+  /* Palpite errado — vermelho um pouco mais forte que antes */
+  --danger-bg: #F5C8BF;
+  --danger-cell-fg: #7A1A10;
+
+  /* Warning */
   --warning: #D69A1F;
   --warning-bg: #FBEDCC;
   --warning-fg: #8A5C0A;
+
+  /* Bônus (célula) — verde mais claro que o palpite, fonte escura */
+  --bonus-bg: #DBEEDF;
+  --bonus-fg: #3A1E3F;
 
   /* Linhas específicas da tabela */
   --current-row-bg: #FFE5D6;
@@ -58,24 +66,25 @@
   --winner-score-fg: #D6EDDD;
   --shadow-winner: rgba(46, 125, 79, 0.30);
 
-  /* Modal — ainda escuro no tema light (foco) */
-  --modal-bg: #2A1530;
-  --modal-ink-strong: #FAF7F1;
-  --modal-ink: #EAE3D5;
-  --modal-ink-2: #A88BA8;
-  --modal-surface: #1A0A1F;
-  --modal-border: #4A2E50;
-  --modal-btn-bg: #4A2E50;
-  --modal-btn-hover: #5A3A60;
-  --modal-btn-fg: #F3EEE6;
+  /* Ranking de vencedores — mesmo padrão do bônus */
+  --winner-rank-bg: #DBEEDF;
+  --winner-rank-fg: #3A1E3F;
 
-  /* Botões secundários (fora do modal) */
-  --btn-secondary-bg: #EAE3D5;
-  --btn-secondary-hover: #DDD4C3;
+  /* Modal — claro no light */
+  --modal-bg: #FAF7F1;
+  --modal-ink-strong: #3A1E3F;
+  --modal-ink: #3A1E3F;
+  --modal-ink-2: #6B4D72;
+  --modal-surface: #F3EEE6;
+  --modal-border: #D6CCBC;
+
+  /* Botões secundários — mais escuros no light */
+  --btn-secondary-bg: #DDD4C3;
+  --btn-secondary-hover: #C9BDAB;
   --btn-secondary-fg: #3A1E3F;
 
-  /* Overlay do modal */
-  --overlay: rgba(42, 21, 48, 0.85);
+  /* Overlay do modal — suave */
+  --overlay: rgba(58, 30, 63, 0.55);
 
   /* Sombras */
   --shadow-card: rgba(58, 30, 63, 0.10);
@@ -84,4 +93,20 @@
 
   /* Barra de ações sticky */
   --sticky-bg: #F3EEE6;
+
+  /* Botões de escolha de trunfo */
+  --trump-btn-bg: #F3EEE6;
+  --trump-btn-border: #D6CCBC;
+  --trump-btn-hover-bg: #FFFFFF;
+  --trump-btn-hover-border: #D94E10;
+
+  /* Naipes (universais — iguais em ambos os temas) */
+  --suit-black: #000000;
+  --suit-red: #c0392b;
+
+  /* Badges do histórico */
+  --badge-finished-bg: #2E7D4F;
+  --badge-finished-fg: #FFFFFF;
+  --badge-in-progress-bg: #D69A1F;
+  --badge-in-progress-fg: #3A1E3F;
 }

@@ -13,6 +13,10 @@ html, body {
 }
 body { background: var(--bg); color: var(--ink); min-height: 100vh; }
 
+/* ====== NAIPES (cores fixas, vêm do tema) ====== */
+.suit-black { color: var(--suit-black); }
+.suit-red   { color: var(--suit-red); }
+
 .screen { display: none; padding: 16px; }
 .screen.active { display: block; }
 
@@ -120,8 +124,7 @@ body { background: var(--bg); color: var(--ink); min-height: 100vh; }
 .start-btn-subtitle { font-size: 0.8rem; font-weight: 400; opacity: 0.85; }
 
 .recover-btn {
-  margin-top: 16px; flex-direction: column; gap: 2px;
-  background: var(--surface-2); color: var(--ink); display: none;
+  margin-top: 16px; flex-direction: column; gap: 2px; display: none;
 }
 .recover-btn.visible { display: inline-flex; }
 .recover-btn .recover-info { font-size: 0.72rem; opacity: 0.7; font-weight: 400; }
@@ -226,7 +229,7 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
 .bid-cell.miss { background: var(--danger-bg) !important; color: var(--danger-cell-fg); }
 .total-cell { font-weight: 800; font-size: 0.95rem; }
 .total-cell.candidate { outline: 2px dashed var(--warning); outline-offset: -2px; }
-.total-cell.bonus { background: var(--success) !important; color: var(--success-fg); }
+.total-cell.bonus { background: var(--bonus-bg) !important; color: var(--bonus-fg); }
 .total-cell.future { color: var(--future-fg); }
 
 .asterisk {
@@ -255,10 +258,6 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
 .modal-body { padding: 18px 20px; color: var(--modal-ink); }
 .modal-body p { margin: 0 0 10px; line-height: 1.4; }
 .modal-body .player-name { font-size: 1.3rem; font-weight: 800; color: var(--accent-bright); }
-
-/* Botões secundários dentro do modal */
-.modal-overlay .btn-secondary { background: var(--modal-btn-bg); color: var(--modal-btn-fg); }
-.modal-overlay .btn-secondary:hover:not(:disabled) { background: var(--modal-btn-hover); }
 
 .number-picker {
   display: flex; align-items: center; justify-content: center; gap: 12px;
@@ -297,23 +296,16 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
 .modal-footer .btn { flex: 1 1 auto; min-width: 100px; }
 .modal-footer .btn-full-row { flex: 1 1 100%; }
 
-.modal-table-scroll {
-  overflow: auto;
-  max-height: 65vh;
-  border-radius: 10px;
-  border: 1px solid var(--modal-border);
-  background: var(--surface);
-}
-
 .trump-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
 .trump-btn {
-  padding: 16px 10px; background: #e8e8e8; color: #000; border: 2px solid #c8c8c8;
+  padding: 16px 10px; background: var(--trump-btn-bg); color: var(--ink);
+  border: 2px solid var(--trump-btn-border);
   border-radius: 14px; cursor: pointer; transition: 0.15s;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
-.trump-btn:hover { border-color: #4a9bda; background: #fff; }
+.trump-btn:hover { background: var(--trump-btn-hover-bg); border-color: var(--trump-btn-hover-border); }
 .trump-btn .trump-icon { font-size: 2rem; line-height: 1; }
-.trump-btn .trump-name { font-size: 0.85rem; font-weight: 700; }
+.trump-btn .trump-name { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
 
 .winner-banner {
   text-align: center; padding: 24px 16px;
@@ -329,7 +321,7 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
   display: flex; align-items: center; gap: 12px; padding: 12px 14px;
   background: var(--modal-surface); border-radius: 10px; font-size: 1rem;
 }
-.final-rank.winner { background: var(--winner-grad-1); font-weight: 800; }
+.final-rank.winner { background: var(--winner-rank-bg); color: var(--winner-rank-fg); font-weight: 800; }
 .rank-medal { font-size: 1.3rem; min-width: 32px; text-align: center; }
 .rank-name { flex: 1; font-weight: 700; }
 .rank-score { font-weight: 700; }
@@ -359,8 +351,8 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
   padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.5px;
 }
-.badge-finished { background: var(--success); color: var(--success-fg); }
-.badge-in_progress { background: #8a6b2b; color: #fff; }
+.badge-finished { background: var(--badge-finished-bg); color: var(--badge-finished-fg); }
+.badge-in_progress { background: var(--badge-in-progress-bg); color: var(--badge-in-progress-fg); }
 .history-meta { font-size: 0.85rem; color: var(--modal-ink-2); margin-bottom: 4px; }
 .history-winner { font-size: 0.85rem; color: var(--modal-ink); margin-bottom: 8px; }
 .history-actions { display: flex; gap: 6px; flex-wrap: wrap; }
