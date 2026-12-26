@@ -307,7 +307,7 @@ th.player-end, td.player-end { border-right: 2px solid var(--accent) !important;
 }
 .trump-btn:hover { background: var(--trump-btn-hover-bg); border-color: var(--trump-btn-hover-border); }
 .trump-btn .trump-icon { font-size: 2rem; line-height: 1; }
-.trump-btn .trump-name { font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+.trump-btn .trump-name { font-size: 0.85rem; font-weight: 700; }
 
 .winner-banner {
   text-align: center; padding: 24px 16px;
