@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Jogo Russo (Oh Hell) — Condutor de Partida</title>
+<title>Jogo Russo — Condutor de Partida</title>
 <meta name="theme-color" content="#0f1923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Jogo Russo">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon180apple.png">
-<link rel="icon" href="icon32.png">
-<link rel="stylesheet" id="themeStyle" href="theme-dark.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icon32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icon64.png">
+<link rel="stylesheet" id="themeStyle" href="theme-light.css">
 <script>
   try {
-    if (localStorage.getItem('jogoRusso_theme') === 'light') {
+    if (localStorage.getItem('jogoRusso_theme') === 'dark') {
       document.getElementById('themeStyle').href = 'theme-light.css';
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.content = '#F3EEE6';
@@ -28,7 +29,7 @@
 <!-- ============ INSTALL SCREEN ============ -->
 <div id="installScreen" class="screen">
   <div class="install-card">
-    <img src="icon192.png" alt="" class="install-icon">
+    <img src="icon256.png" alt="" class="install-icon">
     <h1>Jogo Russo</h1>
     <p class="install-lead">Instale o app para começar</p>
 
@@ -58,7 +59,7 @@
 <!-- ============ SETUP SCREEN ============ -->
 <div id="setupScreen" class="screen">
   <div class="setup-card">
-    <h1 class="app-title"><img src="icon192.png" alt="" class="app-title-icon"> Jogo Russo</h1>
+    <h1 class="app-title"><img src="icon256.png" alt="" class="app-title-icon"> Jogo Russo</h1>
     <p class="subtitle">Condutor de Partida - versão <span id="appVersion">…</span></p>
 
     <div class="form-group">

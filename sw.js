@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jogo-russo-v0.73';
+const CACHE_NAME = 'jogo-russo-v0.74';
 const ASSETS = [
   './',
   './index.html',
@@ -13,10 +13,13 @@ const ASSETS = [
   './snapdom.js',
   './manifest.json',
   './sw.js',
-  './icon512.png',
-  './icon192.png',
-  './icon180apple.png',
   './icon32.png',
+  './icon64.png',
+  './icon180apple.png',
+  './icon192.png',
+  './icon256.png',
+  './icon512.png',
+  './icon512maskable.png',
 ];
 
 self.addEventListener('install', (event) => {

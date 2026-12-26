@@ -71,7 +71,7 @@ function buildShareSceneHTML(g) {
   return `
     <div style="width:fit-content;max-width:1400px;margin:0 auto;padding:28px;background:${cssVar('--bg')};color:${cssVar('--ink')};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
       <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:${cssVar('--ink-strong')};display:flex;align-items:center;justify-content:center;gap:10px;">
-        <img src="icon192.png" style="width:30px;height:30px;border-radius:7px;" alt="">
+        <img src="icon256.png" style="width:30px;height:30px;border-radius:7px;" alt="">
         Jogo Russo
       </h1>
       <div style="overflow-x:visible;border-radius:12px;border:1px solid ${cssVar('--border')};background:${cssVar('--surface')};">
@@ -111,7 +111,7 @@ function buildStatsSceneHTML(g) {
   return `
     <div style="width:fit-content;max-width:640px;margin:0 auto;padding:28px;background:${cssVar('--bg')};color:${cssVar('--ink')};font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
       <h1 style="margin:0 0 20px;font-size:1.3rem;font-weight:800;color:${cssVar('--ink-strong')};display:flex;align-items:center;justify-content:center;gap:10px;">
-        <img src="icon192.png" style="width:30px;height:30px;border-radius:7px;" alt="">
+        <img src="icon256.png" style="width:30px;height:30px;border-radius:7px;" alt="">
         Jogo Russo — Estatísticas
       </h1>
       <div style="display:grid;grid-template-columns:260px 260px;gap:16px;">
