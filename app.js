@@ -1187,11 +1187,8 @@ function isStandalone() {
   return window.matchMedia('(display-mode: standalone)').matches
     || window.navigator.standalone === true;
 }
-function isMobileDevice() {
-  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-}
 function shouldBlockForInstall() {
-  return isMobileDevice() && !isStandalone();
+  return !isStandalone();
 }
 
 let deferredPrompt = null;
@@ -1236,6 +1233,25 @@ function boot() {
   if (shouldBlockForInstall()) {
     el('installScreen').classList.add('active');
     setupInstallPrompt();
+
+    const card = el('installScreen').querySelector('.install-card');
+    if (!card.querySelector('.install-skip-link')) {
+      const link = document.createElement('a');
+      link.href = '#';
+      link.className = 'install-note install-skip-link';
+      link.textContent = 'Acessar diretamente pelo navegador';
+      link.style.cssText = 'display:block; margin-top:12px; color:#8fa8bf; text-decoration:underline; cursor:pointer; font-size:0.85rem;';
+      link.onclick = (e) => {
+        e.preventDefault();
+        el('installScreen').classList.remove('active');
+        el('setupScreen').classList.add('active');
+        updateNameInputs(5);
+        updateTimeEstimate();
+        updateRecoverButton();
+        updateHistoryButton();
+      };
+      card.appendChild(link);
+    }
     return;
   }
 
