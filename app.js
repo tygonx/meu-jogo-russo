@@ -942,7 +942,7 @@ function showHistory() {
   const modal = el('modal');
   const box = modal.querySelector('.modal-box');
   box.classList.toggle('wide', false);
-  modal.querySelector('.modal-header').textContent = '📜 Histórico de Partidas';
+  modal.querySelector('.modal-header').textContent = '📂 Histórico de Partidas';
 
   if (history.length === 0) {
     modal.querySelector('.modal-body').innerHTML = '<p style="text-align:center;color:#8fa8bf;padding:20px 0;">Nenhuma partida registrada ainda.</p>';
