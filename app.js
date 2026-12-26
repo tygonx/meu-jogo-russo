@@ -327,7 +327,7 @@ async function askTrump(playerName) {
 }
 
 // ============================================================
-// TABLE HTML (used by live table and historical view)
+// TABLE HTML
 // ============================================================
 function buildTableHTML(g) {
   const n = g.players.length;
@@ -435,6 +435,7 @@ function updateUI() {
     el('gameScreen').classList.remove('active');
     el('setupScreen').classList.add('active');
     updateRecoverButton();
+    updateHistoryButton();
     updateTimeEstimate();
     return;
   }
@@ -687,6 +688,7 @@ function showSetup() {
   el('setupScreen').classList.add('active');
   updateRecoverButton();
   updateTimeEstimate();
+  updateHistoryButton();
 }
 
 // ============================================================
@@ -962,26 +964,39 @@ function showHistory() {
     const startDate = g.startTime ? new Date(g.startTime) : null;
     const dateStr = startDate ? startDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
     const timeStr = startDate ? startDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
-    const sortedPlayers = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
-    const top = sortedPlayers[0];
-    const winnerInfo = top ? `${escapeHtml(top.name)} (${top.totalScore} pts)` : '—';
     const isFinished = g.status === 'finished';
+    const playersList = g.players.map(p => escapeHtml(p.name)).join(', ');
+
+    let statusLine;
+    if (isFinished) {
+		const sortedPlayers = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
+		const maxScore = Math.max(...sortedPlayers.map(p => p.totalScore));
+		const winners = sortedPlayers.filter(p => p.totalScore === maxScore);
+		const winnersNames = winners.map(w => escapeHtml(w.name)).join(', ');
+		const winnersInfo = `${winnersNames} (${maxScore} pts)`;
+		const duration = g.endTime ? ` • ${formatDuration(g.startTime, g.endTime)}` : '';
+		statusLine = `🏆 ${winnersInfo}${duration}`;
+    } else {
+      statusLine = `⏳ Rodada ${g.currentRound + 1} de ${g.rounds.length}`;
+    }
+
     const statusBadge = isFinished
       ? '<span class="badge badge-finished">Finalizada</span>'
       : '<span class="badge badge-in_progress">Em andamento</span>';
-    const duration = (isFinished && g.endTime) ? ` • ${formatDuration(g.startTime, g.endTime)}` : '';
+    const openLabel = isFinished ? '👁️ Abrir' : '▶ Continuar';
+
     return `
       <div class="history-item status-${isFinished ? 'finished' : 'in_progress'}">
         <div class="history-item-top">
           <span class="history-date">${dateStr} ${timeStr}</span>
           ${statusBadge}
         </div>
+        <div class="history-meta">👥 ${playersList}</div>
         ${g.local ? `<div class="history-meta">📍 ${escapeHtml(g.local)}</div>` : ''}
-        <div class="history-winner">🏆 ${winnerInfo}${duration}</div>
+        <div class="history-winner">${statusLine}</div>
         <div class="history-actions">
-          <button class="btn btn-secondary" data-action="view" data-id="${g.id}">👁️ Ver</button>
-          ${!isFinished ? `<button class="btn btn-success" data-action="continue" data-id="${g.id}">▶ Continuar</button>` : ''}
-          <button class="btn btn-danger" data-action="delete" data-id="${g.id}">🗑️</button>
+          <button class="btn btn-success" data-action="open" data-id="${g.id}">${openLabel}</button>
+          <button class="btn btn-danger" data-action="delete" data-id="${g.id}">🗑️ Remover</button>
         </div>
       </div>`;
   }).join('');
@@ -1009,69 +1024,36 @@ function showHistory() {
       const g = loadHistory().find(x => x.id === id);
       if (!g) return;
       modal.classList.remove('active');
-      if (action === 'view') await viewHistoricalGame(g);
-      else if (action === 'continue') await resumeGame(g);
+      if (action === 'open') await resumeGame(g);
       else if (action === 'delete') await deleteHistoricalGame(id);
     };
   });
 
   modal.classList.add('active');
 }
-async function viewHistoricalGame(g) {
-  const sorted = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
-  const top = sorted[0];
-  const rows = sorted.map((p, i) => {
-    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}º`;
-    return `<div class="final-rank ${i === 0 ? 'winner' : ''}">
-      <span class="rank-medal">${medal}</span>
-      <span class="rank-name">${escapeHtml(p.name)}</span>
-      <span class="rank-score"><strong>${p.totalScore}</strong> pts</span>
-    </div>`;
-  }).join('');
-  const dateStr = g.startTime ? new Date(g.startTime).toLocaleDateString('pt-BR') : '';
-  const footerBits = [dateStr, g.local ? '📍 ' + escapeHtml(g.local) : ''].filter(Boolean).join(' • ');
-  const body = `
-    <div class="winner-banner">
-      <div class="winner-trophy">🏆</div>
-      <div class="winner-name">${escapeHtml(top ? top.name : '—')}</div>
-      <div class="winner-score">${top ? top.totalScore + ' pontos' : ''}</div>
-    </div>
-    <div class="final-standing">${rows}</div>
-    ${footerBits ? `<p class="range-hint" style="margin-top:16px; text-align:center;">${footerBits}</p>` : ''}
-  `;
-  const result = await showModal({
-    title: '🏆 Partida',
-    body,
-    buttons: [
-      { label: 'Estatísticas', className: 'btn-secondary', value: 'STATS' },
-      { label: 'Compartilhar', className: 'btn-success', value: 'SHARE' },
-      { label: 'Ver tabela', className: 'btn-primary', value: 'TABLE' },
-    ],
-  });
-  if (result === 'STATS') await showStatistics(g);
-  else if (result === 'SHARE') await shareResult(g);
-  else if (result === 'TABLE') await showHistoricalTable(g);
-}
-async function showHistoricalTable(g) {
-  const html = buildTableHTML(g);
-  await showModal({
-    title: '📋 Tabela Completa',
-    body: `<div class="modal-table-scroll">${html}</div>`,
-    buttons: [{ label: 'Fechar', className: 'btn-primary', value: true }],
-    wide: true,
-  });
-}
 async function deleteHistoricalGame(id) {
   const history = loadHistory();
   const g = history.find(x => x.id === id);
   if (!g) return;
   const dateStr = g.startTime ? new Date(g.startTime).toLocaleDateString('pt-BR') : '—';
-  const sorted = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
-  const top = sorted[0];
+  const isFinished = g.status === 'finished';
+
+  let infoHtml;
+  if (isFinished) {
+		const sorted = [...g.players].sort((a, b) => b.totalScore - a.totalScore);
+		const maxScore = Math.max(...sorted.map(p => p.totalScore));
+		const winners = sorted.filter(p => p.totalScore === maxScore);
+		const winnersNames = winners.map(w => `<strong>${escapeHtml(w.name)}</strong>`).join(', ');
+		const winnersInfo = `${winnersNames} (${maxScore} pts)`;
+		infoHtml = `<p>🏆 ${winners.length > 1 ? 'Vencedores' : 'Vencedor'}: ${winnersInfo}</p>`;
+  } else {
+    infoHtml = `<p>⏳ Em andamento — rodada ${g.currentRound + 1} de ${g.rounds.length}</p>`;
+  }
+
   const confirmed = await showModal({
     title: '🗑️ Apagar Partida',
     body: `<p>Apagar a partida de <strong>${dateStr}</strong>${g.local ? ` (${escapeHtml(g.local)})` : ''}?</p>
-           <p>Vencedor: <strong>${escapeHtml(top ? top.name : '—')}</strong>${top ? ` — ${top.totalScore} pts` : ''}</p>
+           ${infoHtml}
            <p><strong>Esta ação não pode ser desfeita.</strong></p>`,
     buttons: [
       { label: 'Cancelar', className: 'btn-secondary', value: false },
@@ -1081,6 +1063,7 @@ async function deleteHistoricalGame(id) {
   if (!confirmed) return;
   saveHistory(history.filter(x => x.id !== id));
   updateRecoverButton();
+  updateHistoryButton();
   showHistory();
 }
 async function clearHistory() {
@@ -1098,6 +1081,7 @@ async function clearHistory() {
   if (!confirmed) return;
   saveHistory([]);
   updateRecoverButton();
+  updateHistoryButton();
 }
 async function resumeGame(g) {
   game = g;
@@ -1155,6 +1139,22 @@ function updateRecoverButton() {
   } else {
     btn.classList.remove('visible');
   }
+}
+function updateHistoryButton() {
+  const history = loadHistory();
+  const finished = history.filter(g => g.status === 'finished').length;
+  const inProgress = history.filter(g => g.status === 'in_progress').length;
+  let text;
+  if (history.length === 0) {
+    text = 'Nenhuma partida salva';
+  } else {
+    const parts = [];
+    if (finished > 0) parts.push(`${finished} ${plural(finished, 'finalizada', 'finalizadas')}`);
+    if (inProgress > 0) parts.push(`${inProgress} em andamento`);
+    text = parts.join(' • ');
+  }
+  const countEl = el('historyCount');
+  if (countEl) countEl.textContent = text;
 }
 async function recoverSavedGame() {
   const g = getLastInProgressGame();
@@ -1246,6 +1246,7 @@ function boot() {
   updateNameInputs(5);
   updateTimeEstimate();
   updateRecoverButton();
+  updateHistoryButton();
 }
 
 // ============================================================
