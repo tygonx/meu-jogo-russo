@@ -56,11 +56,8 @@ function migrateLegacy() {
     localStorage.removeItem(LEGACY_KEY);
   } catch (e) { console.warn('migrateLegacy:', e); localStorage.removeItem(LEGACY_KEY); }
 }
-function shouldSaveGame() {
-  return game && (game.currentRound > 0 || game.phase !== 'ready');
-}
 function saveGame() {
-  if (!game || !shouldSaveGame()) return;
+  if (!game) return;
   game.lastModified = Date.now();
   const h = loadHistory();
   const idx = h.findIndex(x => x.id === game.id);
